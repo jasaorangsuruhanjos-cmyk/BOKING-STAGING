@@ -1030,7 +1030,12 @@ function openSheet(card){
  grassMachine.checked=false;
  grassMachine.disabled=false;
  document.getElementById('movingAddressFields').hidden=!isMoving;
- document.getElementById('serviceAddress').parentElement.hidden=isMoving;
+ const pickupDeliveryFields=document.getElementById('pickupDeliveryAddressFields');
+ if(pickupDeliveryFields)pickupDeliveryFields.hidden=serviceName!=='Jasa Antar Jemput';
+ document.getElementById('serviceAddress').parentElement.hidden=isMoving||serviceName==='Jasa Antar Jemput';
+ ['pickupAddress','deliveryAddress'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+ const extraStops=document.getElementById('extraDeliveryAddresses');if(extraStops)extraStops.innerHTML='';
+ const addStopButton=document.getElementById('addDeliveryAddress');if(addStopButton)addStopButton.textContent='＋ Tambah Alamat ke-3';
  document.getElementById('movingFromAddress').value='';
  document.getElementById('movingToAddress').value='';
  document.getElementById('movingVehicle').value='';
@@ -1096,6 +1101,18 @@ function closeSheet(){
  document.getElementById('overlay').classList.remove('show');
  document.body.classList.remove('jos-order-open');
 }
+document.getElementById('addDeliveryAddress')?.addEventListener('click',()=>{
+ const wrap=document.getElementById('extraDeliveryAddresses');if(!wrap)return;
+ const count=wrap.querySelectorAll('input').length;
+ if(count>=8){toast('Maksimal 10 alamat dalam satu rute.');return;}
+ const number=count+3;
+ const field=document.createElement('div');field.className='jos-address-field';
+ const label=document.createElement('label');label.className='field';label.htmlFor='pickupDeliveryStop'+number;label.textContent='Alamat '+number+' — '+(number===3?'Tujuan / Kembali':'Tujuan tambahan');
+ const input=document.createElement('input');input.id='pickupDeliveryStop'+number;input.placeholder=number===3?'Masukkan alamat ke-3 (misalnya kembali ke alamat awal)':'Masukkan alamat tujuan berikutnya';input.required=true;
+ field.append(label,input);wrap.appendChild(field);
+ document.getElementById('addDeliveryAddress').textContent='＋ Tambah Alamat ke-'+(number+1);
+ input.focus();
+});
 cards.forEach(card=>card.querySelector('.add').addEventListener('click',()=>openSheet(card)));
 cards.forEach(card=>card.addEventListener('click',e=>{if(!e.target.closest('button'))openSheet(card)}));
 const JOS_NO_JOB_MEDIA_SERVICES=['Pijat Relaksasi','Jasa Supir','Jasa Antar Jemput','Jasa Belanja','Jasa Antri'];
