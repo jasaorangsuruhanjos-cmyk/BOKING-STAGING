@@ -32,3 +32,4 @@ Pemilik mengizinkan pengujian staging menggunakan proyek Supabase JOS yang saat 
 - Jangan mengubah fitur, data, atau alur yang sudah berjalan tanpa instruksi eksplisit.
 
 - Commit UI pemilih peta: `7a0b7ab0a3df71293fa2fbc5e8439fe8f8105373`. Panel peta kini dipindahkan tepat setelah tombol pilih titik alamat yang diklik, termasuk alamat tambahan, bukan lagi tampil di bagian bawah formulir.
+- Commit autocomplete alamat: `7b746d88b32e150d89b4892bc597c4f532bb2e3b`. Saran alamat saat mengetik tersedia untuk alamat jemput/antar, titik tambahan, serta alamat awal/tujuan pindahan. Pilihan saran menyimpan koordinat agar penghitungan rute dapat memakai titik yang dipilih.
