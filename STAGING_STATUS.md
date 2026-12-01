@@ -11,9 +11,11 @@
 - Blob SHA file `index.html` telah dicocokkan dengan blob yang dibuat ulang dari sumber yang sama.
 - Deployment GitHub Pages belum dapat diverifikasi dan belum boleh dianggap aktif.
 - URL staging belum dinyatakan siap untuk menerima pesanan atau pengujian operasional.
-- Perubahan terbaru di `index.html`: ikon Jasa Antar Jemput memakai ilustrasi motor; formulir menyediakan alamat ambil, alamat antar, dan tombol tambah alamat ke-3 hingga beberapa titik lanjutan. Rute disimpan berurutan pada kolom alamat dan deskripsi pesanan.
-- Commit perubahan fitur: `f3f90444a90ed207c3c13c9834fc6b2fd92beb00`.
-- Perubahan sudah tersimpan di branch `main` staging, tetapi deployment Pages dan uji alur pemesanan end-to-end belum terverifikasi.
+- Perubahan terbaru di `index.html`: ikon Jasa Antar Jemput memakai skuter; formulir otomatis menampilkan alamat ambil/antar di bagian paling awal tanpa pilihan paket; alamat tambahan dapat ditambahkan dan titik kembali dapat menyalin alamat ambil. Jarak rute kendaraan dihitung dari alamat (geocoding Nominatim + OSRM), tarif jasa minimum Rp100.000 untuk 10 km pertama lalu Rp5.000 per km tambahan (pembulatan ke atas untuk kilometer tambahan), admin JOS 20% ditambahkan pada estimasi total. Rute, jarak, tarif, dan upah mitra disimpan di detail pesanan.
+- Commit ikon dan multi-alamat: `433099e029decb95361ee5be65be3f01874b448e`.
+- Commit perbaikan ikon skuter: `ea880be7b07edc7b811f2a74c59dad312368e2d3`.
+- Commit tarif jarak otomatis dan urutan form: `6735c61b18b4e84134c84e4138a72253c0904e4a` dan `8e16ceb338cfdfdb3d5733a95e596c77af759574`.
+- Perubahan kode sudah tersimpan di branch `main` staging. Penghitungan jarak menggunakan layanan publik Nominatim dan OSRM; pengujian transaksi end-to-end tetap perlu dilakukan sebelum rilis.
 
 ## Persetujuan penggunaan Supabase
 Pemilik mengizinkan pengujian staging menggunakan proyek Supabase JOS yang saat ini aktif, dengan ketentuan:
