@@ -974,12 +974,14 @@ async function josGeocodePickupAddress(input){
  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=id&bounded=1&viewbox=106.3,-5.8,107.3,-6.9&q='+encodeURIComponent(value+', Jabodetabek, Indonesia');
  const response=await fetch(url,{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Pencarian alamat sedang sibuk. Coba lagi sebentar.');
  const rows=await response.json();if(!rows?.length)throw new Error('Alamat tidak ditemukan. Perjelas alamat atau pilih titik di peta.');
+ if(input.value.trim()!==value)throw new Error('Alamat berubah saat dihitung. Tunggu sebentar agar tarif diperbarui.');
  const point={lat:Number(rows[0].lat),lon:Number(rows[0].lon)};input.dataset.lat=String(point.lat);input.dataset.lng=String(point.lon);input.dataset.geocodeAddress=value;return point;
 }
 async function josCalculatePickupDelivery(force=false){
  if(selectedService?.dataset?.name!=='Jasa Antar Jemput')return null;
  const fields=josPickupDeliveryInputs();if(fields.length<2||fields.some(el=>!el.value.trim())){const box=document.getElementById('pickupDeliveryFareStatus');if(box)box.textContent='Isi semua alamat rute untuk menghitung tarif otomatis.';josPickupDeliveryLastCalc=null;return null;}
- const box=document.getElementById('pickupDeliveryFareStatus');if(josPickupDeliveryBusy)return josPickupDeliveryLastCalc;
+ const box=document.getElementById('pickupDeliveryFareStatus');
+ if(josPickupDeliveryBusy){if(!force)return josPickupDeliveryLastCalc;while(josPickupDeliveryBusy)await new Promise(resolve=>setTimeout(resolve,150));const currentRoute=fields.map(el=>el.value.trim()).join('||');if(josPickupDeliveryLastCalc?.route?.join('||')===currentRoute)return josPickupDeliveryLastCalc;}
  josPickupDeliveryBusy=true;if(box)box.textContent='Menghitung jarak rute kendaraan...';
  try{
   const points=[];
