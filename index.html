@@ -967,7 +967,7 @@ function josGetOrderPricing(option, mitraCount){
 /* Address autocomplete for moving and pickup/delivery forms */
 (function(){
  const addressSelector='#movingFromAddress,#movingToAddress,#pickupAddress,#deliveryAddress,#extraDeliveryAddresses input';
- let activeController=null,lastQuery='',lastRequestAt=0,debounceTimer=null;
+ let lastRequestAt=0,debounceTimer=null,requestQueue=Promise.resolve();
  function suggestionBox(input){
   let box=input.parentElement.querySelector('.jos-address-suggestions');
   if(!box){box=document.createElement('div');box.className='jos-address-suggestions';box.hidden=true;input.insertAdjacentElement('afterend',box);}
@@ -981,16 +981,26 @@ function josGetOrderPricing(option, mitraCount){
  function featureLabel(f){
   const p=f.properties||{};return [p.name,p.street,p.housenumber,p.district,p.city,p.state,p.country].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
  }
- async function search(input,query){
+ async function searchNow(input,query){
   if(query.length<4||input.value.trim()!==query)return;
-  const now=Date.now();const wait=Math.max(0,1100-(now-lastRequestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+  const wait=Math.max(0,1200-(Date.now()-lastRequestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
   if(input.value.trim()!==query)return;
-  if(activeController)activeController.abort();activeController=new AbortController();lastRequestAt=Date.now();
+  lastRequestAt=Date.now();
   const box=suggestionBox(input);box.hidden=false;box.innerHTML='<div class="jos-address-suggestion-status">Mencari alamat…</div>';
   try{
-   const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=6&lang=id&lat=-6.4025&lon=106.7741';
-   const response=await fetch(url,{signal:activeController.signal,headers:{'Accept':'application/json'}});
-   if(!response.ok)throw new Error('Pencarian alamat tidak tersedia.');
+   const params=new URLSearchParams({q:query,limit:'6',lang:'id',lat:'-6.4025',lon:'106.7741'});
+   const url='https://photon.komoot.io/api/?'+params.toString();
+   let response=null,lastError=null;
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     response=await fetch(url,{headers:{'Accept':'application/json'},cache:'no-store'});
+     if(response.ok)break;
+     lastError=new Error('HTTP '+response.status);
+     if(![429,500,502,503,504].includes(response.status))break;
+    }catch(error){lastError=error;}
+    if(attempt===0&&input.value.trim()===query)await new Promise(resolve=>setTimeout(resolve,1600));
+   }
+   if(!response?.ok)throw lastError||new Error('Layanan pencarian alamat tidak merespons.');
    const data=await response.json();if(input.value.trim()!==query)return;
    const features=(data.features||[]).filter(f=>Array.isArray(f.geometry?.coordinates)&&f.geometry.coordinates.length>=2);
    box.innerHTML='';
@@ -1005,7 +1015,16 @@ function josGetOrderPricing(option, mitraCount){
     });
     box.appendChild(button);
    });
-  }catch(error){if(error.name!=='AbortError'&&input.value.trim()===query){box.innerHTML='<div class="jos-address-suggestion-status">Saran alamat tidak dapat dimuat. Anda tetap bisa memilih titik di peta.</div>';}}
+  }catch(error){
+   if(input.value.trim()===query){
+    const reason=error?.message||'koneksi gagal';
+    box.innerHTML='<div class="jos-address-suggestion-status">Saran alamat sedang tidak tersedia ('+String(reason).replace(/[<>]/g,'')+'). Coba lagi atau pilih titik di peta.</div>';
+   }
+  }
+ }
+ function search(input,query){
+  requestQueue=requestQueue.catch(()=>{}).then(()=>searchNow(input,query));
+  return requestQueue;
  }
  document.addEventListener('input',event=>{
   const input=event.target;if(!input?.matches?.(addressSelector))return;
