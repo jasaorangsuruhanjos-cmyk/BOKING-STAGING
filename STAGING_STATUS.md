@@ -33,3 +33,4 @@ Pemilik mengizinkan pengujian staging menggunakan proyek Supabase JOS yang saat 
 
 - Commit UI pemilih peta: `7a0b7ab0a3df71293fa2fbc5e8439fe8f8105373`. Panel peta kini dipindahkan tepat setelah tombol pilih titik alamat yang diklik, termasuk alamat tambahan, bukan lagi tampil di bagian bawah formulir.
 - Commit autocomplete alamat: `7b746d88b32e150d89b4892bc597c4f532bb2e3b`. Saran alamat saat mengetik tersedia untuk alamat jemput/antar, titik tambahan, serta alamat awal/tujuan pindahan. Pilihan saran menyimpan koordinat agar penghitungan rute dapat memakai titik yang dipilih.
+- Commit perbaikan autocomplete: `05db813c32a8d928e5fd94d1f94ff7a2054ca054`. Permintaan Photon kini diantrikan satu per satu agar kolom alamat tidak saling membatalkan; ada retry saat server membatasi/gagal sementara dan pesan error menampilkan kode respons.
