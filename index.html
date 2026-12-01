@@ -963,6 +963,66 @@ function josGetOrderPricing(option, mitraCount){
  const admin=Math.round(subtotal*0.20);
  return {subtotal,admin,total:subtotal+admin,breakdown,notes,unitQty:qty,mitraFee};
 }
+
+/* Address autocomplete for moving and pickup/delivery forms */
+(function(){
+ const addressSelector='#movingFromAddress,#movingToAddress,#pickupAddress,#deliveryAddress,#extraDeliveryAddresses input';
+ let activeController=null,lastQuery='',lastRequestAt=0,debounceTimer=null;
+ function suggestionBox(input){
+  let box=input.parentElement.querySelector('.jos-address-suggestions');
+  if(!box){box=document.createElement('div');box.className='jos-address-suggestions';box.hidden=true;input.insertAdjacentElement('afterend',box);}
+  return box;
+ }
+ function clearBox(input){const box=input.parentElement.querySelector('.jos-address-suggestions');if(box){box.hidden=true;box.innerHTML='';}}
+ function setCoordinates(input,feature){
+  const coords=feature?.geometry?.coordinates||[];if(coords.length<2)return;
+  input.dataset.lng=String(coords[0]);input.dataset.lat=String(coords[1]);input.dataset.geocodeAddress=input.value.trim();
+ }
+ function featureLabel(f){
+  const p=f.properties||{};return [p.name,p.street,p.housenumber,p.district,p.city,p.state,p.country].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
+ }
+ async function search(input,query){
+  if(query.length<4||input.value.trim()!==query)return;
+  const now=Date.now();const wait=Math.max(0,1100-(now-lastRequestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+  if(input.value.trim()!==query)return;
+  if(activeController)activeController.abort();activeController=new AbortController();lastRequestAt=Date.now();
+  const box=suggestionBox(input);box.hidden=false;box.innerHTML='<div class="jos-address-suggestion-status">Mencari alamat…</div>';
+  try{
+   const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=6&lang=id&lat=-6.4025&lon=106.7741';
+   const response=await fetch(url,{signal:activeController.signal,headers:{'Accept':'application/json'}});
+   if(!response.ok)throw new Error('Pencarian alamat tidak tersedia.');
+   const data=await response.json();if(input.value.trim()!==query)return;
+   const features=(data.features||[]).filter(f=>Array.isArray(f.geometry?.coordinates)&&f.geometry.coordinates.length>=2);
+   box.innerHTML='';
+   if(!features.length){box.innerHTML='<div class="jos-address-suggestion-status">Alamat belum ditemukan. Tambahkan nama jalan, kelurahan, atau kota.</div>';return;}
+   features.forEach(feature=>{
+    const label=featureLabel(feature);if(!label)return;
+    const button=document.createElement('button');button.type='button';button.className='jos-address-suggestion';button.textContent=label;
+    button.addEventListener('click',()=>{
+     input.value=label;setCoordinates(input,feature);clearBox(input);
+     input.dispatchEvent(new Event('input',{bubbles:true}));
+     if(input.id==='pickupAddress'||input.id==='deliveryAddress'||input.closest('#extraDeliveryAddresses'))josSchedulePickupDeliveryCalculation();
+    });
+    box.appendChild(button);
+   });
+  }catch(error){if(error.name!=='AbortError'&&input.value.trim()===query){box.innerHTML='<div class="jos-address-suggestion-status">Saran alamat tidak dapat dimuat. Anda tetap bisa memilih titik di peta.</div>';}}
+ }
+ document.addEventListener('input',event=>{
+  const input=event.target;if(!input?.matches?.(addressSelector))return;
+  if(input.dataset.geocodeAddress!==input.value.trim()){delete input.dataset.lat;delete input.dataset.lng;delete input.dataset.geocodeAddress;}
+  clearTimeout(debounceTimer);clearBox(input);
+  const query=input.value.trim();if(query.length<4)return;
+  debounceTimer=setTimeout(()=>search(input,query),650);
+ });
+ document.addEventListener('focusin',event=>{
+  const input=event.target;if(input?.matches?.(addressSelector)&&input.value.trim().length>=4&&input.dataset.geocodeAddress!==input.value.trim())search(input,input.value.trim());
+ });
+ document.addEventListener('click',event=>{
+  if(event.target.closest('.jos-address-field'))return;
+  document.querySelectorAll('.jos-address-suggestions').forEach(box=>{box.hidden=true;});
+ });
+ const style=document.createElement('style');style.textContent='.jos-address-suggestions{position:relative;z-index:10020;display:block;margin:4px 0 8px;border:1px solid #c8dce9;border-radius:11px;background:#fff;box-shadow:0 8px 22px #16344a1c;overflow:hidden}.jos-address-suggestions[hidden]{display:none}.jos-address-suggestion{display:block;width:100%;padding:11px 12px;border:0;border-bottom:1px solid #edf2f6;background:#fff;text-align:left;color:#24445d;font-size:12px;line-height:1.45}.jos-address-suggestion:last-child{border-bottom:0}.jos-address-suggestion:active{background:#eaf5fd}.jos-address-suggestion-status{padding:11px 12px;color:#657d90;font-size:12px}';document.head.appendChild(style);
+})();
 let josPickupDeliveryLastCalc=null;
 let josPickupDeliveryTimer=null;
 let josPickupDeliveryBusy=false;
