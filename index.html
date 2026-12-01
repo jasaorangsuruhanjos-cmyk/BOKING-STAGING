@@ -733,24 +733,7 @@ body.jos-order-open .bottom{display:none!important}
 <div id="josRequestServiceFields" hidden><label class="field" for="josRequestServiceText">Jasa apa yang Anda butuhkan?</label><textarea id="josRequestServiceText" rows="4" placeholder="Contoh: Membantu memasang rak dinding, memperbaiki pagar, atau kebutuhan lainnya"></textarea><p class="choice-hint">Pilih tarif jasa per mitra di bawah ini. Tarif yang dipilih menjadi dasar estimasi pesanan.</p></div>
 <div class="service-detail-box" id="sheetDetail" hidden></div>
 <div class="order-choice-wrap"><button type="button" class="order-choice-toggle" id="choiceToggle" aria-expanded="false">Pilih paket / jenis layanan <span>⌄</span></button><div aria-label="Pilihan detail layanan" class="choice-list" id="serviceChoices" hidden></div></div>
-<div id="movingAddons" hidden>
- <label class="field" for="movingVehicle">Tambahan mobil / transportasi (opsional)</label>
- <select id="movingVehicle" class="mitra-count-select">
-  <option value="">Tidak menggunakan tambahan mobil</option>
-  <option value="pickup" data-base="250000" data-per-km="20000">Mobil bak / pickup — Rp250.000 (10 km pertama) + Rp20.000/km berikutnya / trip</option>
-  <option value="blindvan" data-base="300000" data-per-km="25000">Mobil Blind Van — Rp300.000 (10 km pertama) + Rp25.000/km berikutnya / trip</option>
-  <option value="engkelbak" data-base="500000" data-per-km="45000">Engkel bak — Rp500.000 (10 km pertama) + Rp45.000/km berikutnya / trip</option>
-  <option value="engkelbox" data-base="550000" data-per-km="50000">Engkel box — Rp550.000 (10 km pertama) + Rp50.000/km berikutnya / trip</option>
-  <option value="cddbak" data-base="700000" data-per-km="60000">CDD bak 2,5 ton — Rp700.000 (10 km pertama) + Rp60.000/km berikutnya / trip</option>
-  <option value="cddbox" data-base="800000" data-per-km="70000">CDD box — Rp800.000 (10 km pertama) + Rp70.000/km berikutnya / trip</option>
-  <option value="fuso" data-base="1000000" data-per-km="100000">Fuso — Rp1.000.000 (10 km pertama) + Rp100.000/km berikutnya / trip</option>
- </select>
- <label class="field" style="display:flex;align-items:center;gap:8px">
-  <input id="movingPacking" type="checkbox" style="width:17px;height:17px">
-  Tambah jasa packing dengan bantuan — Rp75.000 per mitra
- </label>
- <p class="choice-hint">Tarif kendaraan berlaku untuk 1 kali jalan / 1 trip: 10 km pertama sesuai tarif dasar, selanjutnya tarif per km. Biaya kendaraan tidak dikalikan jumlah mitra.</p><div id="movingTransportFareStatus" class="choice-hint" aria-live="polite"></div>
-</div>
+
 <div id="grassMachineWrap" hidden>
  <label class="field" style="display:flex;align-items:center;gap:8px">
   <input id="grassMachine" type="checkbox" style="width:17px;height:17px">
@@ -776,6 +759,24 @@ body.jos-order-open .bottom{display:none!important}
 <div id="movingAddressFields" hidden>
  <div class="jos-address-field"><label class="field" for="movingFromAddress">Alamat awal</label><input id="movingFromAddress" placeholder="Alamat asal pindahan"/><button type="button" class="jos-pick-address" data-address-target="movingFromAddress">📍 Pilih titik di peta</button></div>
  <div class="jos-address-field"><label class="field" for="movingToAddress">Alamat tujuan pindah</label><input id="movingToAddress" placeholder="Alamat tujuan pindahan"/><button type="button" class="jos-pick-address" data-address-target="movingToAddress">📍 Pilih titik di peta</button></div>
+</div>
+<div id="movingAddons" hidden>
+ <label class="field" for="movingVehicle">Tambahan mobil / transportasi (opsional)</label>
+ <select id="movingVehicle" class="mitra-count-select">
+  <option value="">Tidak menggunakan tambahan mobil</option>
+  <option value="pickup" data-base="250000" data-per-km="20000">Mobil bak / pickup</option>
+  <option value="blindvan" data-base="300000" data-per-km="25000">Blind Van</option>
+  <option value="engkelbak" data-base="500000" data-per-km="45000">Engkel bak</option>
+  <option value="engkelbox" data-base="550000" data-per-km="50000">Engkel box</option>
+  <option value="cddbak" data-base="700000" data-per-km="60000">CDD bak 2,5 ton</option>
+  <option value="cddbox" data-base="800000" data-per-km="70000">CDD box</option>
+  <option value="fuso" data-base="1000000" data-per-km="100000">Fuso</option>
+ </select>
+ <label class="field" style="display:flex;align-items:center;gap:8px">
+  <input id="movingPacking" type="checkbox" style="width:17px;height:17px">
+  Tambah jasa packing dengan bantuan — Rp75.000 per mitra
+ </label>
+ <p class="choice-hint">Tarif kendaraan berlaku untuk 1 kali jalan / 1 trip: 10 km pertama sesuai tarif dasar, selanjutnya tarif per km. Biaya kendaraan tidak dikalikan jumlah mitra.</p><div id="movingTransportFareStatus" class="choice-hint" aria-live="polite"></div>
 </div>
 <div class="jos-address-field"><label class="field" for="serviceAddress">Alamat layanan</label><input id="serviceAddress" placeholder="Alamat lengkap lokasi pekerjaan"/><button type="button" class="jos-pick-address" data-address-target="serviceAddress">📍 Pilih titik di peta</button></div>
 <div id="josAddressPicker" class="jos-address-picker" hidden><div class="jos-picker-head"><b>Pilih lokasi pekerjaan</b><button type="button" id="josCloseAddressPicker" aria-label="Tutup">×</button></div><p>Geser peta atau ketuk titik lokasi yang tepat, lalu simpan alamat.</p><div id="josAddressPickerMap"></div><div class="jos-picker-actions"><button type="button" id="josUseMyLocation">Gunakan lokasi saya</button><button type="button" id="josSavePickedAddress">Gunakan titik ini</button></div><small id="josAddressPickerStatus">Memuat peta OpenStreetMap...</small></div>
@@ -953,11 +954,12 @@ function josGetOrderPricing(option, mitraCount){
   const vehicleSelect=document.getElementById('movingVehicle');
   const vehicleOption=vehicleSelect?.selectedOptions?.[0];
   const vehicleBase=Number(vehicleOption?.dataset?.base||0);
-  const vehicle=vehicleSelect?.value?(josMovingTransportLastCalc?.vehicle===vehicleSelect.value?josMovingTransportLastCalc.fare:vehicleBase):0;
+  if(vehicleSelect?.value&&!(josMovingTransportLastCalc?.vehicle===vehicleSelect.value))return null;
+  const vehicle=vehicleSelect?.value?josMovingTransportLastCalc.fare:0;
   const packing=document.getElementById('movingPacking')?.checked?75000*qty:0;
   subtotal+=vehicle+packing;
   if(perMitra && packing)mitraFee+=75000;
-  if(vehicle)breakdown+=' + kendaraan '+rupiah(vehicle)+' / 1 trip'+(josMovingTransportLastCalc?.vehicle===vehicleSelect?.value?' ('+josMovingTransportLastCalc.distanceKm.toFixed(1)+' km)':' (tarif dasar 10 km pertama; menunggu perhitungan jarak)');
+  if(vehicle)breakdown+=' + kendaraan '+rupiah(vehicle)+' / 1 trip ('+josMovingTransportLastCalc.distanceKm.toFixed(1)+' km)';
   if(packing)breakdown+=' + packing '+rupiah(packing)+' ('+rupiah(75000)+' × '+qty+' mitra)';
  }
  if(selectedService?.dataset?.name==='Potong Rumput'){
