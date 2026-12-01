@@ -988,7 +988,7 @@ function josGetOrderPricing(option, mitraCount){
   lastRequestAt=Date.now();
   const box=suggestionBox(input);box.hidden=false;box.innerHTML='<div class="jos-address-suggestion-status">Mencari alamat…</div>';
   try{
-   const params=new URLSearchParams({q:query,limit:'6',lang:'id',lat:'-6.4025',lon:'106.7741'});
+   const params=new URLSearchParams({q:query,limit:'6',countrycode:'ID',lat:'-6.4025',lon:'106.7741'});
    const url='https://photon.komoot.io/api/?'+params.toString();
    let response=null,lastError=null;
    for(let attempt=0;attempt<2;attempt++){
