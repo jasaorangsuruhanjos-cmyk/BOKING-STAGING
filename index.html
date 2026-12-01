@@ -2589,6 +2589,7 @@ async function josLoadCustomerOrders(){
  const selectedDateLabel=new Date(`${josCustomerHistorySelectedDate}T00:00:00`).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  josEl('josOrdersPortalMessage').textContent=selectedOrders.length?`Pesanan pada ${selectedDateLabel}.`:`Tidak ada pesanan pada ${selectedDateLabel}.`;
  const safe=v=>String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const safePhotoUrl=v=>{try{const u=new URL(String(v||''),window.location.href);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
  // Baca status pembayaran terbaru untuk pesanan pada tanggal terpilih.
  const orderIds=selectedOrders.map(o=>o.id);
  const paymentByOrder=new Map();
@@ -2652,7 +2653,7 @@ async function josLoadCustomerOrders(){
    }):[];
    const rows=[...matched,...unknown];
    if(!rows.length)return '';
-   return `<div class="jos-step-evidence">${rows.map(ev=>`<article class="jos-step-evidence-item"><div class="jos-step-evidence-meta"><small>${safe(ev.nama_mitra||'Mitra JOS')}</small><small>${ev.created_at||ev.dibuat_pada?new Date(ev.created_at||ev.dibuat_pada).toLocaleString('id-ID'):'-'}</small>${ev.catatan?`<p>${safe(ev.catatan)}</p>`:''}</div>${ev.foto_url?`<button type="button" class="jos-evidence-photo" onclick="josOpenPhoto('${safe(ev.foto_url)}')"><img src="${safe(ev.foto_url)}" alt="${safe(ev.tahap||'Foto bukti pekerjaan')}" loading="lazy"><span>Lihat foto</span></button>`:'<small>Foto belum tersedia.</small>'}</article>`).join('')}</div>`;
+   return `<div class="jos-step-evidence">${rows.map(ev=>{const photoUrl=safePhotoUrl(ev.foto_url);return `<article class="jos-step-evidence-item"><div class="jos-step-evidence-meta"><small>${safe(ev.nama_mitra||'Mitra JOS')}</small><small>${ev.created_at||ev.dibuat_pada?new Date(ev.created_at||ev.dibuat_pada).toLocaleString('id-ID'):'-'}</small>${ev.catatan?`<p>${safe(ev.catatan)}</p>`:''}</div>${photoUrl?`<button type="button" class="jos-evidence-photo" data-jos-evidence-photo="${safe(photoUrl)}"><img src="${safe(photoUrl)}" alt="${safe(ev.tahap||'Foto bukti pekerjaan')}" loading="lazy"><span>Lihat foto</span></button>`:'<small>Foto belum tersedia.</small>'}</article>`;}).join('')}</div>`;
   };
   const labels=steps.map((label,i)=>{
    const active=i===current,done=i<current;
@@ -2681,6 +2682,7 @@ async function josLoadCustomerOrders(){
   const detailContent=`<small style="display:block;line-height:1.7;color:#617789;margin-top:10px">Nama pemesan: ${safe(o.nama_pelanggan)}<br>WhatsApp: ${safe(o.whatsapp_pelanggan)}<br>Alamat: ${safe(o.alamat)}<br>Detail: ${safe(o.deskripsi)}<br>Total tagihan: ${safe(rupiah(payment?.total_tagihan??o.harga_jasa??0))}<br>Status pembayaran: ${safe(payment?.status_pembayaran||o.payment_status||'Menunggu pembayaran')}<br>Status database: ${safe(o.status||'Diterima')}<br>Dibuat: ${o.dibuat_pada?new Date(o.dibuat_pada).toLocaleString('id-ID'):'-'}</small>${liveGpsPanel}${timeline}${customerConfirmHtml}${chatButton}`;
   return isDone?`<article class="order-track-card customer-done-card"><details><summary>${summary}</summary><div class="customer-done-details">${detailContent}</div></details></article>`:`<article class="order-track-card">${summary}${detailContent}</article>`;
  }).join('')||'<p>Belum ada pesanan pada tanggal ini.</p>';
+ box.querySelectorAll('[data-jos-evidence-photo]').forEach(btn=>btn.addEventListener('click',()=>josOpenPhoto(btn.dataset.josEvidencePhoto)));
 }
 
 async function josAdminLoad(kind){
@@ -3224,7 +3226,7 @@ josLoadCustomerOrders=async function(){
  <div class="viewer-card"><button type="button" class="viewer-close" onclick="josClosePhoto()" aria-label="Tutup">×</button><img id="josCustomerPhotoViewerImage" alt="Foto bukti JOS"><div class="viewer-actions"><a id="josCustomerPhotoDownload" href="#" download="foto-bukti-jos">Unduh foto</a><a id="josCustomerPhotoOpenOriginal" href="#" target="_blank" rel="noopener">Buka foto asli</a></div></div>
 </div>
 <script id="jos-customer-evidence-photo-script">
-function josOpenPhoto(url){const viewer=document.getElementById('josCustomerPhotoViewer'),img=document.getElementById('josCustomerPhotoViewerImage'),download=document.getElementById('josCustomerPhotoDownload'),original=document.getElementById('josCustomerPhotoOpenOriginal');if(!viewer||!img||!url)return;img.src=url;download.href=url;original.href=url;viewer.classList.add('show');viewer.setAttribute('aria-hidden','false');}
+function josOpenPhoto(url){let parsed;try{parsed=new URL(String(url||''),window.location.href);}catch{return;}if(parsed.protocol!=='https:'||parsed.username||parsed.password)return;const safeUrl=parsed.href;const viewer=document.getElementById('josCustomerPhotoViewer'),img=document.getElementById('josCustomerPhotoViewerImage'),download=document.getElementById('josCustomerPhotoDownload'),original=document.getElementById('josCustomerPhotoOpenOriginal');if(!viewer||!img)return;img.src=safeUrl;download.href=safeUrl;original.href=safeUrl;viewer.classList.add('show');viewer.setAttribute('aria-hidden','false');}
 function josClosePhoto(){const viewer=document.getElementById('josCustomerPhotoViewer');if(!viewer)return;viewer.classList.remove('show');viewer.setAttribute('aria-hidden','true');}
 async function josConfirmOrderCompletion(orderId,button){
  const msg=document.getElementById('jos-confirm-msg-'+String(orderId).replace(/[^a-zA-Z0-9_-]/g,''));
