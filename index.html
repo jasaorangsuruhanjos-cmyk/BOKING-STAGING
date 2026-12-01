@@ -758,9 +758,6 @@ body.jos-order-open .bottom{display:none!important}
  </label>
  <p class="choice-hint">Untuk area besar, sewa mesin wajib dan otomatis dihitung. Untuk area sedang, dapat dipilih bila diperlukan.</p>
 </div>
-<label class="field" for="mitraCount">Jumlah mitra yang dibutuhkan</label><select id="mitraCount" class="mitra-count-select"><option value="1">1 mitra</option><option value="2">2 mitra</option><option value="3">3 mitra</option><option value="4">4 mitra</option><option value="5">5 mitra</option><option value="6">6 mitra</option><option value="7">7 mitra</option><option value="8">8 mitra</option><option value="9">9 mitra</option><option value="10">10 mitra</option></select>
-<label class="field" for="customerName">Nama pemesan</label><input id="customerName" placeholder="Masukkan nama"/>
-<label class="field" for="customerPhone">Nomor WhatsApp</label><input id="customerPhone" inputmode="tel" placeholder="08xxxxxxxxxx"/>
 <div id="pickupDeliveryAddressFields" hidden>
  <div style="margin:12px 0 8px;padding:12px;border:1px solid #cfe2f1;border-radius:13px;background:#f4f9fe">
   <b style="display:block;color:#07569a;font-size:14px;margin-bottom:4px">📍 Rute perjalanan</b>
@@ -772,6 +769,10 @@ body.jos-order-open .bottom{display:none!important}
  <button type="button" id="addDeliveryAddress" class="secondary" style="width:100%;margin:8px 0">＋ Tambah Alamat ke-3 (opsional)</button>
  <small style="display:block;color:#657d90;margin:0 0 10px">Contoh pulang-pergi: Alamat 1 (A) → Alamat 2 (B) → Alamat 3 (A).</small><div id="pickupDeliveryFareStatus" style="margin:10px 0;padding:12px;border-radius:12px;background:#fff;border:1px solid #d5e4ef;color:#174365;font-size:13px;font-weight:700">Isi alamat jemput dan antar untuk menghitung jarak serta tarif otomatis.</div>
 </div>
+<label class="field" for="mitraCount">Jumlah mitra yang dibutuhkan</label><select id="mitraCount" class="mitra-count-select"><option value="1">1 mitra</option><option value="2">2 mitra</option><option value="3">3 mitra</option><option value="4">4 mitra</option><option value="5">5 mitra</option><option value="6">6 mitra</option><option value="7">7 mitra</option><option value="8">8 mitra</option><option value="9">9 mitra</option><option value="10">10 mitra</option></select>
+<label class="field" for="customerName">Nama pemesan</label><input id="customerName" placeholder="Masukkan nama"/>
+<label class="field" for="customerPhone">Nomor WhatsApp</label><input id="customerPhone" inputmode="tel" placeholder="08xxxxxxxxxx"/>
+
 <div id="movingAddressFields" hidden>
  <div class="jos-address-field"><label class="field" for="movingFromAddress">Alamat awal</label><input id="movingFromAddress" placeholder="Alamat asal pindahan"/><button type="button" class="jos-pick-address" data-address-target="movingFromAddress">📍 Pilih titik di peta</button></div>
  <div class="jos-address-field"><label class="field" for="movingToAddress">Alamat tujuan pindah</label><input id="movingToAddress" placeholder="Alamat tujuan pindahan"/><button type="button" class="jos-pick-address" data-address-target="movingToAddress">📍 Pilih titik di peta</button></div>
