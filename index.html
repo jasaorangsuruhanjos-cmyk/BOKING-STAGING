@@ -776,7 +776,7 @@ body.jos-order-open .bottom{display:none!important}
   <input id="movingPacking" type="checkbox" style="width:17px;height:17px">
   Tambah jasa packing dengan bantuan — Rp75.000 per mitra
  </label>
- <p class="choice-hint">Tarif kendaraan berlaku untuk 1 kali jalan / 1 trip: 10 km pertama sesuai tarif dasar, selanjutnya tarif per km. Biaya kendaraan tidak dikalikan jumlah mitra.</p><div id="movingTransportFareStatus" class="choice-hint" aria-live="polite"></div>
+ <p class="choice-hint">Tarif kendaraan berlaku untuk 1 kali jalan / 1 trip. Harga dihitung otomatis dari jarak alamat awal ke alamat tujuan dan tidak dikalikan jumlah mitra.</p><div id="movingTransportFareStatus" style="margin:10px 0;padding:12px;border:1px solid #d5e4ef;border-radius:12px;background:#fff;color:#174365;font-size:13px;line-height:1.55" aria-live="polite">Pilih kendaraan dan isi alamat awal serta tujuan untuk melihat rincian tarif otomatis.</div>
 </div>
 <div class="jos-address-field"><label class="field" for="serviceAddress">Alamat layanan</label><input id="serviceAddress" placeholder="Alamat lengkap lokasi pekerjaan"/><button type="button" class="jos-pick-address" data-address-target="serviceAddress">📍 Pilih titik di peta</button></div>
 <div id="josAddressPicker" class="jos-address-picker" hidden><div class="jos-picker-head"><b>Pilih lokasi pekerjaan</b><button type="button" id="josCloseAddressPicker" aria-label="Tutup">×</button></div><p>Geser peta atau ketuk titik lokasi yang tepat, lalu simpan alamat.</p><div id="josAddressPickerMap"></div><div class="jos-picker-actions"><button type="button" id="josUseMyLocation">Gunakan lokasi saya</button><button type="button" id="josSavePickedAddress">Gunakan titik ini</button></div><small id="josAddressPickerStatus">Memuat peta OpenStreetMap...</small></div>
@@ -1095,7 +1095,8 @@ async function josCalculateMovingTransport(force=false){
   const extraKm=Math.max(0,Math.ceil(distanceKm-10-1e-9));
   const fare=base+extraKm*perKm;
   josMovingTransportLastCalc={vehicle,routeKey,distanceKm,extraKm,base,perKm,fare};
-  if(status)status.textContent='Jarak kendaraan: '+distanceKm.toFixed(1)+' km. Tarif 1 trip: '+rupiah(base)+' (10 km pertama)'+(extraKm?' + '+extraKm+' km × '+rupiah(perKm):'')+' = '+rupiah(fare)+'.';
+  const vehicleAdmin=Math.round(fare*.20),vehicleTotal=fare+vehicleAdmin;
+  if(status)status.innerHTML='<b>Jarak kendaraan: '+distanceKm.toFixed(1)+' km</b><br>Tarif dasar (10 km pertama): <b>'+rupiah(base)+'</b><br>'+(extraKm?'Tambahan jarak: <b>'+extraKm+' km × '+rupiah(perKm)+'/km = '+rupiah(extraKm*perKm)+'</b><br>':'Tambahan jarak: <b>Rp0</b><br>')+'Tarif kendaraan / 1 trip: <b>'+rupiah(fare)+'</b><br>Admin JOS 20%: <b>'+rupiah(vehicleAdmin)+'</b><br><span style="color:#0878c9;font-weight:800">Estimasi kendaraan termasuk admin: '+rupiah(vehicleTotal)+'</span>';
   updateOrderEstimate(document.getElementById('serviceDetail')?.value||'');
   return josMovingTransportLastCalc;
  }catch(error){
