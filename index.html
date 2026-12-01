@@ -1028,9 +1028,12 @@ function josGetOrderPricing(option, mitraCount){
  }
  document.addEventListener('input',event=>{
   const input=event.target;if(!input?.matches?.(addressSelector))return;
-  if(input.dataset.geocodeAddress!==input.value.trim()){delete input.dataset.lat;delete input.dataset.lng;delete input.dataset.geocodeAddress;}
   clearTimeout(debounceTimer);clearBox(input);
-  const query=input.value.trim();if(query.length<4)return;
+  const query=input.value.trim();
+  // Alamat yang sudah dipilih dari rekomendasi atau titik peta tidak boleh memicu autocomplete ulang.
+  if(input.dataset.geocodeAddress===query&&input.dataset.lat&&input.dataset.lng)return;
+  delete input.dataset.lat;delete input.dataset.lng;delete input.dataset.geocodeAddress;
+  if(query.length<4)return;
   debounceTimer=setTimeout(()=>search(input,query),650);
  });
  document.addEventListener('focusin',event=>{
