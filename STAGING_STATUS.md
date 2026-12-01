@@ -11,6 +11,9 @@
 - Blob SHA file `index.html` telah dicocokkan dengan blob yang dibuat ulang dari sumber yang sama.
 - Deployment GitHub Pages belum dapat diverifikasi dan belum boleh dianggap aktif.
 - URL staging belum dinyatakan siap untuk menerima pesanan atau pengujian operasional.
+- Perubahan terbaru di `index.html`: ikon Jasa Antar Jemput memakai ilustrasi motor; formulir menyediakan alamat ambil, alamat antar, dan tombol tambah alamat ke-3 hingga beberapa titik lanjutan. Rute disimpan berurutan pada kolom alamat dan deskripsi pesanan.
+- Commit perubahan fitur: `f3f90444a90ed207c3c13c9834fc6b2fd92beb00`.
+- Perubahan sudah tersimpan di branch `main` staging, tetapi deployment Pages dan uji alur pemesanan end-to-end belum terverifikasi.
 
 ## Persetujuan penggunaan Supabase
 Pemilik mengizinkan pengujian staging menggunakan proyek Supabase JOS yang saat ini aktif, dengan ketentuan:
