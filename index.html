@@ -997,8 +997,7 @@ function josGetOrderPricing(option, mitraCount){
   try{
    const params=new URLSearchParams({q:query,limit:'6',countrycode:'ID',lat:'-6.4025',lon:'106.7741'});
    const url='https://photon.komoot.io/api/?'+params.toString();
-   let response=null,lastError=null;
-   for(let attempt=0;attempt<2;attempt++){
+   let response=null,lastError=null;   for(let attempt=0;attempt<2;attempt++){
     try{
      response=await fetch(url,{headers:{'Accept':'application/json'},cache:'no-store'});
      if(response.ok)break;
@@ -1997,8 +1996,7 @@ let josGoogleOAuthCompleting=!!(new URLSearchParams(location.search).has('code')
   if(typeof setJosPageStatus==='function')setJosPageStatus('Akun');
   document.querySelectorAll('.bottom .nav').forEach(btn=>btn.classList.toggle('active',btn.dataset.nav==='Akun'));
   josPortalTab('customer');
-  await josShowRole(resolved,'customer');
-  josMsg('josCustomerAuthMsg','Login Google berhasil. Profil pelanggan JOS sudah dibuka.');
+  await josShowRole(resolved,'customer');  josMsg('josCustomerAuthMsg','Login Google berhasil. Profil pelanggan JOS sudah dibuka.');
  }catch(err){
   josMsg('josCustomerAuthMsg','Login Google belum selesai: '+(err.message||'Kesalahan tidak diketahui.'),true);
  }finally{
@@ -2436,8 +2434,18 @@ async function josMitraLoadOrders(){
     josMitraDb.rpc('jos_mitra_daftar_pesanan_saya_aman')
   ]);
   if(available.error)throw available.error;if(mine.error)throw mine.error;
-  josEl('josMitraAvailable').innerHTML=(available.data||[]).map(o=>`<div class="portal-item"><strong>${o.nama_layanan||'Layanan'}</strong><small>${o.kode_order||''} • ${o.alamat||''}<br>${o.deskripsi||''}</small><button onclick="josMitraTake('${o.id}')">Ambil order</button></div>`).join('')||'<p>Belum ada order tersedia.</p>';
-  josEl('josMitraMine').innerHTML=(mine.data||[]).map(o=>{const s=String(o.status||'').toLowerCase();const active=s!=='selesai'&&!s.includes('batal')&&!s.includes('cancel');return `<div class="portal-item"><strong>${o.nama_layanan||'Layanan'} — ${o.status||''}</strong><small>${o.kode_order||''} • ${o.alamat||''}</small>${active?`<button class="jos-order-chat-btn" onclick="josOpenOrderChat('${o.id}','mitra')">💬 Chat pelanggan</button>`:''}<button onclick="josMitraUpdate('${o.id}','Dalam proses pengerjaan')">Mulai kerja</button><button onclick="josMitraUpdate('${o.id}','Selesai')">Selesai</button></div>`;}).join('')||'<p>Belum ada order yang diambil.</p>';
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const validId=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||''));
+  const availableBox=josEl('josMitraAvailable'),mineBox=josEl('josMitraMine');
+  availableBox.innerHTML=(available.data||[]).filter(o=>validId(o.id)).map(o=>`<div class="portal-item"><strong>${esc(o.nama_layanan||'Layanan')}</strong><small>${esc(o.kode_order||'')} • ${esc(o.alamat||'')}<br>${esc(o.deskripsi||'')}</small><button type="button" data-jos-mitra-take="${esc(o.id)}">Ambil order</button></div>`).join('')||'<p>Belum ada order tersedia.</p>';
+  mineBox.innerHTML=(mine.data||[]).filter(o=>validId(o.id)).map(o=>{
+    const id=esc(o.id),status=esc(o.status||''),s=String(o.status||'').toLowerCase();
+    const active=s!=='selesai'&&!s.includes('batal')&&!s.includes('cancel');
+    return `<div class="portal-item"><strong>${esc(o.nama_layanan||'Layanan')} — ${status}</strong><small>${esc(o.kode_order||'')} • ${esc(o.alamat||'')}</small>${active?`<button type="button" class="jos-order-chat-btn" data-jos-order-chat="${id}">💬 Chat pelanggan</button>`:''}<button type="button" data-jos-mitra-update="${id}" data-jos-next-status="Dalam proses pengerjaan">Mulai kerja</button><button type="button" data-jos-mitra-update="${id}" data-jos-next-status="Selesai">Selesai</button></div>`;
+  }).join('')||'<p>Belum ada order yang diambil.</p>';
+  availableBox.querySelectorAll('[data-jos-mitra-take]').forEach(btn=>btn.addEventListener('click',()=>josMitraTake(btn.dataset.josMitraTake)));
+  mineBox.querySelectorAll('[data-jos-order-chat]').forEach(btn=>btn.addEventListener('click',()=>josOpenOrderChat(btn.dataset.josOrderChat,'mitra')));
+  mineBox.querySelectorAll('[data-jos-mitra-update]').forEach(btn=>btn.addEventListener('click',()=>josMitraUpdate(btn.dataset.josMitraUpdate,btn.dataset.josNextStatus)));
 }
 async function josMitraTake(id){
   try{
@@ -2678,12 +2686,16 @@ async function josLoadCustomerOrders(){
 async function josAdminLoad(kind){
   const box=josEl('josAdminData');box.textContent='Memuat data...';
   try{
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const validId=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||''));
     if(kind==='orders'){
       const {data,error}=await josAdminDb.from('orders').select('*').order('dibuat_pada',{ascending:false}).limit(100);if(error)throw error;
-      box.innerHTML=(data||[]).map(o=>`<div class="portal-item"><strong>${o.kode_order||''} • ${o.nama_layanan||''}</strong><small>${o.nama_pelanggan||''} • ${o.whatsapp_pelanggan||''}<br>${o.alamat||''}<br>Status: ${o.status||''}</small><button onclick="josAdminSetOrder('${o.id}','Menunggu konfirmasi')">Menunggu konfirmasi</button><button onclick="josAdminSetOrder('${o.id}','Mencari mitra untuk di tugaskan')">Cari mitra</button><button onclick="josAdminSetOrder('${o.id}','Tersedia')">Tampilkan ke mitra</button><button onclick="josAdminSetOrder('${o.id}','Konfirmasi payment')">Konfirmasi payment</button><button onclick="josAdminSetOrder('${o.id}','Mitra ditugaskan')">Mitra ditugaskan</button><button onclick="josAdminSetOrder('${o.id}','Pengerjaan berlangsung')">Pengerjaan berlangsung</button><button onclick="josAdminSetOrder('${o.id}','Selesai')">Selesai</button><button class="reject" onclick="josAdminSetOrder('${o.id}','Dibatalkan')">Batalkan</button></div>`).join('')||'<p>Belum ada pesanan.</p>';
+      box.innerHTML=(data||[]).filter(o=>validId(o.id)).map(o=>`<div class="portal-item"><strong>${esc(o.kode_order||'')} • ${esc(o.nama_layanan||'')}</strong><small>${esc(o.nama_pelanggan||'')} • ${esc(o.whatsapp_pelanggan||'')}<br>${esc(o.alamat||'')}<br>Status: ${esc(o.status||'')}</small><div class="jos-admin-order-actions" data-jos-admin-order="${esc(o.id)}"><button type="button" data-status="Menunggu konfirmasi">Menunggu konfirmasi</button><button type="button" data-status="Mencari mitra untuk di tugaskan">Cari mitra</button><button type="button" data-status="Tersedia">Tampilkan ke mitra</button><button type="button" data-status="Konfirmasi payment">Konfirmasi payment</button><button type="button" data-status="Mitra ditugaskan">Mitra ditugaskan</button><button type="button" data-status="Pengerjaan berlangsung">Pengerjaan berlangsung</button><button type="button" data-status="Selesai">Selesai</button><button type="button" class="reject" data-status="Dibatalkan">Batalkan</button></div></div>`).join('')||'<p>Belum ada pesanan.</p>';
+      box.querySelectorAll('[data-jos-admin-order]').forEach(group=>group.querySelectorAll('button[data-status]').forEach(btn=>btn.addEventListener('click',()=>josAdminSetOrder(group.dataset.josAdminOrder,btn.dataset.status))));
     }else{
       const {data,error}=await josAdminDb.from('jos_mitra_profiles').select('*').limit(100);if(error)throw error;
-      box.innerHTML=(data||[]).map(m=>`<div class="portal-item"><strong>${m.nama_lengkap||''}</strong><small>${m.whatsapp||''} • ${m.kota||''}<br>Keahlian: ${(m.layanan_keahlian||[]).join(', ')}<br>Status: ${m.status_akun||'menunggu_persetujuan'}</small><button onclick="josAdminSetMitra('${m.id}','aktif')">Setujui</button><button class="reject" onclick="josAdminSetMitra('${m.id}','ditolak')">Tolak</button></div>`).join('')||'<p>Belum ada pendaftaran mitra.</p>';
+      box.innerHTML=(data||[]).filter(m=>validId(m.id)).map(m=>`<div class="portal-item"><strong>${esc(m.nama_lengkap||'')}</strong><small>${esc(m.whatsapp||'')} • ${esc(m.kota||'')}<br>Keahlian: ${esc((m.layanan_keahlian||[]).join(', '))}<br>Status: ${esc(m.status_akun||'menunggu_persetujuan')}</small><div class="jos-admin-mitra-actions" data-jos-admin-mitra="${esc(m.id)}"><button type="button" data-status="aktif">Setujui</button><button type="button" class="reject" data-status="ditolak">Tolak</button></div></div>`).join('')||'<p>Belum ada pendaftaran mitra.</p>';
+      box.querySelectorAll('[data-jos-admin-mitra]').forEach(group=>group.querySelectorAll('button[data-status]').forEach(btn=>btn.addEventListener('click',()=>josAdminSetMitra(group.dataset.josAdminMitra,btn.dataset.status))));
     }
   }catch(e){box.textContent='Gagal memuat: '+e.message;}
 }
@@ -2997,8 +3009,7 @@ async function josGpsRefreshRoute(state,loc){
   const km=route.distance/1000,mins=Math.max(1,Math.round(route.duration/60));
   state.panel.querySelector('.jos-gps-distance').textContent='Jarak: '+(km<1?Math.round(route.distance)+' m':km.toFixed(1)+' km');
   state.panel.querySelector('.jos-gps-eta').textContent='Estimasi: ±'+mins+' menit';
-  const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);
-  if(state.route){state.map.removeLayer(state.route);}
+  const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);  if(state.route){state.map.removeLayer(state.route);}
   state.route=L.polyline(coords,{color:'#0878d1',weight:5,opacity:.8}).addTo(state.map);
   state.map.fitBounds(state.route.getBounds(),{padding:[24,24]});
  }catch(e){console.warn('Rute GPS belum tersedia:',e.message);}
@@ -3235,5 +3246,4 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')josClosePhoto();});
 @media(max-width:520px){#josStageChatLauncher{right:12px;bottom:94px}}
 </style>
 <button id="josStageChatLauncher" type="button" onclick="window.location.href='chat.html'">💬 Chat Admin</button>
-
 
