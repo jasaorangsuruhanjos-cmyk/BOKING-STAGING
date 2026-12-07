@@ -3102,6 +3102,62 @@ josLoadCustomerOrders=async function(){
 </script>
 
 <script src="jos-customer-notifications.js"></script>
+
+<!-- JOS AI CUSTOMER SERVICE STAGING -->
+<style id="jos-ai-customer-service-style">
+#josAiLauncher{position:fixed;right:16px;bottom:92px;z-index:99980;border:0;border-radius:999px;padding:13px 17px;background:linear-gradient(135deg,#0878d1,#0756a4);color:#fff;font:800 13px system-ui;box-shadow:0 8px 24px #0756a455;display:flex;align-items:center;gap:8px}
+#josAiLauncher .dot{width:9px;height:9px;border-radius:50%;background:#69f0ae;box-shadow:0 0 0 3px #ffffff30}
+#josAiPanel{position:fixed;right:14px;bottom:154px;z-index:99981;width:min(365px,calc(100vw - 28px));height:min(520px,calc(100dvh - 190px));background:#fff;border:1px solid #dce7f2;border-radius:20px;box-shadow:0 16px 50px #0b315533;display:none;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+#josAiPanel.open{display:flex;flex-direction:column}
+#josAiHead{background:linear-gradient(120deg,#0878d1,#0756a4);color:#fff;padding:14px 15px;display:flex;align-items:center;justify-content:space-between}
+#josAiHead strong{display:block;font-size:14px}#josAiHead small{font-size:10px;opacity:.85}
+#josAiClose{border:0;background:#ffffff25;color:#fff;border-radius:50%;width:30px;height:30px;font-size:20px}
+#josAiMessages{flex:1;overflow:auto;padding:13px;background:#f5f8fc;display:flex;flex-direction:column;gap:9px}
+.jos-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.jos-ai-msg.bot{align-self:flex-start;background:#fff;border:1px solid #e5edf5;color:#213b54;border-bottom-left-radius:4px}
+.jos-ai-msg.user{align-self:flex-end;background:#0878d1;color:#fff;border-bottom-right-radius:4px}
+#josAiTyping{font-size:10px;color:#718398;padding:0 14px 7px;background:#f5f8fc;display:none}
+#josAiForm{display:flex;gap:8px;padding:10px;border-top:1px solid #e7eef5;background:#fff}
+#josAiInput{flex:1;min-width:0;border:1px solid #dce6ef;border-radius:12px;padding:11px;font:12px system-ui;outline:none}
+#josAiSend{border:0;border-radius:12px;padding:0 15px;background:#0878d1;color:#fff;font-weight:800}
+#josAiNote{font-size:9px;color:#8392a2;text-align:center;padding:0 8px 8px;background:#fff}
+@media(max-width:520px){#josAiPanel{right:8px;bottom:145px;width:calc(100vw - 16px);height:min(68dvh,540px)}#josAiLauncher{right:12px;bottom:88px}}
+</style>
+<button id="josAiLauncher" type="button" aria-label="Chat JOS AI"><span class="dot"></span> Tanya JOS AI</button>
+<section id="josAiPanel" aria-label="Chat Customer Service JOS" aria-live="polite">
+ <header id="josAiHead"><div><strong>JOS AI Customer Service</strong><small>Asisten JOS • Siap membantu</small></div><button id="josAiClose" type="button" aria-label="Tutup chat">×</button></header>
+ <div id="josAiMessages"><div class="jos-ai-msg bot">Halo! Saya asisten JOS. Ada yang ingin ditanyakan tentang layanan, tarif, atau cara pemesanan?</div></div>
+ <div id="josAiTyping">JOS AI sedang mengetik...</div>
+ <form id="josAiForm"><input id="josAiInput" maxlength="2000" autocomplete="off" placeholder="Tulis pertanyaan Anda..." required><button id="josAiSend" type="submit">Kirim</button></form>
+ <div id="josAiNote">Informasi harga dan ketersediaan mengikuti data resmi JOS. Untuk transaksi khusus, hubungi admin.</div>
+</section>
+<script id="jos-ai-customer-service-script">
+(()=> {
+ const API="https://aqhfkcdglfijdtsgyzmq.supabase.co/functions/v1/jos-ai-customer-service";
+ const ENV="staging";
+ const launcher=document.getElementById("josAiLauncher"),panel=document.getElementById("josAiPanel");
+ const close=document.getElementById("josAiClose"),form=document.getElementById("josAiForm");
+ const input=document.getElementById("josAiInput"),messages=document.getElementById("josAiMessages");
+ const typing=document.getElementById("josAiTyping"),send=document.getElementById("josAiSend");
+ if(!launcher||!panel||!form)return;
+ let session="";
+ try{session=localStorage.getItem("jos_ai_customer_session_staging")||"";if(!/^[a-zA-Z0-9_-]{16,80}$/.test(session)){session=crypto.randomUUID().replace(/-/g,"");localStorage.setItem("jos_ai_customer_session_staging",session);}}catch(e){session=crypto.randomUUID().replace(/-/g,"");}
+ const add=(text,who)=>{const el=document.createElement("div");el.className="jos-ai-msg "+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;};
+ launcher.addEventListener("click",()=>{panel.classList.add("open");launcher.style.display="none";input.focus();});
+ close.addEventListener("click",()=>{panel.classList.remove("open");launcher.style.display="flex";});
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const message=input.value.trim();if(!message)return;
+  add(message,"user");input.value="";send.disabled=true;typing.style.display="block";
+  try{
+   const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel:"website",environment:ENV,session_id:session,message})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"Chat belum dapat memproses pesan.");
+   add(data.answer||"Maaf, saya belum dapat menjawab. Silakan hubungi admin JOS.","bot");
+  }catch(err){add((err.message||"Koneksi AI terganggu.")+" Anda juga bisa menghubungi admin JOS melalui WhatsApp resmi.","bot");}
+  finally{typing.style.display="none";send.disabled=false;input.focus();}
+ });
+})();
+</script>
 </body>
 
 
