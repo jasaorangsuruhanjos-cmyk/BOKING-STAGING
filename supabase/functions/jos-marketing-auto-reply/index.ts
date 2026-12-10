@@ -603,7 +603,7 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
       }
       const batch = keywords.slice(offset, offset + searchConcurrency);
       searchAttempts += batch.length;
-      const batchResults = await Promise.all(batch.map(async (keyword) => {
+      const batchResults: Array<{ keyword: string; posts: any[]; error?: string }> = await Promise.all(batch.map(async (keyword) => {
         try {
           const q = new URLSearchParams({ q: String(keyword), search_type: "recent", search_mode: "keyword", limit: "25" });
           const result = await tebar(
