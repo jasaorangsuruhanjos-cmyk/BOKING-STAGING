@@ -1,0 +1,19 @@
+name: Threads JOS marketing function checks
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/jos-marketing-auto-reply/**"
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Function
+        run: deno check supabase/functions/jos-marketing-auto-reply/index.ts
+      - name: Run marketing safety tests
+        run: deno test --allow-net supabase/functions/jos-marketing-auto-reply/index_test.ts
