@@ -16,4 +16,4 @@ jobs:
       - name: Type-check Edge Function
         run: deno check --node-modules-dir=auto supabase/functions/jos-marketing-auto-reply/index.ts
       - name: Run marketing safety tests
-        run: deno test --node-modules-dir=auto --allow-net supabase/functions/jos-marketing-auto-reply/index_test.ts
+        run: deno test --node-modules-dir=auto --allow-env --allow-net supabase/functions/jos-marketing-auto-reply/index_test.ts
