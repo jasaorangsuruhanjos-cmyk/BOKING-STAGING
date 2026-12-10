@@ -35,3 +35,13 @@ Pemilik mengizinkan pengujian staging menggunakan proyek Supabase JOS yang saat 
 - Commit autocomplete alamat: `7b746d88b32e150d89b4892bc597c4f532bb2e3b`. Saran alamat saat mengetik tersedia untuk alamat jemput/antar, titik tambahan, serta alamat awal/tujuan pindahan. Pilihan saran menyimpan koordinat agar penghitungan rute dapat memakai titik yang dipilih.
 - Commit perbaikan autocomplete: `05db813c32a8d928e5fd94d1f94ff7a2054ca054`. Permintaan Photon kini diantrikan satu per satu agar kolom alamat tidak saling membatalkan; ada retry saat server membatasi/gagal sementara dan pesan error menampilkan kode respons.
 - Commit perbaikan HTTP 400 autocomplete: `e6c49dd95072252b72e326be372cc336a00b19f8`. Parameter `lang=id` dihapus karena server Photon publik dapat menolak kode bahasa yang tidak tersedia; pencarian kini difokuskan dengan `countrycode=ID` dan bias lokasi Jabodetabek.
+
+## Perbaikan mesin pemasaran Threads JOS (staging, 11 Desember 2026)
+- Perubahan disiapkan pada branch `fix/threads-marketing-safety-coverage`; belum digabung ke `main` dan belum dideploy.
+- Sumber Edge Function `jos-marketing-auto-reply` versi 44 disalin ke `supabase/functions/jos-marketing-auto-reply/index.ts` sebagai basis staging.
+- Validasi lokasi kini menolak secara konservatif penyebutan kota/wilayah eksplisit di luar Jabodetabek (termasuk Sidoarjo, Serang, Cilegon, Pandeglang, dan Lebak), sehingga nama lokalitas ambigu seperti Waru tidak dapat mengalahkan kota di luar wilayah.
+- Normalisasi teks meratakan baris baru menjadi spasi agar filter promosi, penyedia jasa, dan lowongan tetap bekerja pada posting multi-baris.
+- Ditambahkan penolakan eksplisit terhadap permintaan tanpa promosi.
+- Pencarian kata kunci diubah menjadi batch paralel terbatas (6 permintaan bersamaan), dengan pencatatan coverage pencarian terpisah dari pemrosesan prospek; waktu sisa dijaga agar tidak memulai balasan ketika run hampir melewati batas.
+- Ditambahkan regresi Deno untuk kasus Waru-Sidoarjo, lokasi Bogor yang valid, penolakan promosi, penyedia jasa multi-baris, lowongan, dan pembeli langsung; GitHub Actions menjalankan `deno check` dan `deno test`.
+- **Penting:** belum ada proyek Supabase staging terpisah atau branch database Supabase yang tersedia. Karena itu perubahan ini sengaja tidak dideploy ke project aktif `aqhfkcdglfijdtsgyzmq`; fungsi produksi dan Cron tetap tidak disentuh. CI dan pengujian runtime harus lulus sebelum deployment pada lingkungan staging Supabase yang terisolasi.
