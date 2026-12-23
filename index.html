@@ -3237,13 +3237,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')josClosePhoto();});
 </script>
 
 <style id="jos-staging-chat-launcher-style">
-/* Launcher CS staging: ringkas, tanpa balon teks, dan tidak menutupi konten. */
-#josStageChatLauncher{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:100700;width:76px;height:92px;display:flex;align-items:flex-end;justify-content:center;overflow:visible;border:0;background:transparent;padding:0;text-decoration:none;filter:drop-shadow(0 5px 7px rgba(4,49,86,.22));transform-origin:bottom center;animation:josCsFloat 4.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent;outline-offset:4px}
-#josStageChatLauncher img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;transition:transform .22s ease;filter:drop-shadow(0 2px 2px rgba(0,40,80,.12))}
+/* Launcher CS staging: ukuran mini, melayang lembut, tidak menutupi konten. */
+#josStageChatLauncher{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));z-index:100700;width:58px;height:70px;display:flex;align-items:flex-end;justify-content:center;overflow:visible;border:0;background:transparent;padding:0;text-decoration:none;filter:drop-shadow(0 4px 6px rgba(4,49,86,.18));transform-origin:bottom center;animation:josCsFloat 3.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent;outline-offset:4px}
+#josStageChatLauncher img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;transition:transform .22s ease;filter:drop-shadow(0 2px 2px rgba(0,40,80,.10))}
 #josStageChatLauncher:active img{transform:scale(.94)}
-#josStageChatLauncher:focus-visible{outline:2px solid #0878d1;border-radius:18px}
-@keyframes josCsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media(max-width:520px){#josStageChatLauncher{right:10px;bottom:calc(78px + env(safe-area-inset-bottom));width:64px;height:78px}}
+#josStageChatLauncher:focus-visible{outline:2px solid #0878d1;border-radius:14px}
+@keyframes josCsFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-1deg)}}
+@media(max-width:520px){#josStageChatLauncher{right:8px;bottom:calc(76px + env(safe-area-inset-bottom));width:48px;height:58px}}
 @media(prefers-reduced-motion:reduce){#josStageChatLauncher{animation:none}#josStageChatLauncher img{transition:none}}
 </style>
 <a id="josStageChatLauncher" href="chat.html" aria-label="Buka Chat JOS" title="Chat JOS">
