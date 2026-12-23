@@ -3291,8 +3291,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')josClosePhoto();});
 </script>
 
 <style id="jos-staging-chat-launcher-style">
-#josStageChatLauncher{position:fixed;right:18px;bottom:98px;z-index:100700;border:0;border-radius:999px;background:#0878d1;color:#fff;padding:13px 17px;font-weight:900;font-size:13px;box-shadow:0 8px 25px #073c6a55}
-@media(max-width:520px){#josStageChatLauncher{right:12px;bottom:94px}}
+#josStageChatLauncher{position:fixed;right:max(10px,calc((100vw - 520px)/2 + 10px));bottom:88px;z-index:100700;width:142px;height:184px;display:block;border:0;background:transparent;padding:0;text-decoration:none;filter:drop-shadow(0 8px 14px rgba(5,65,115,.24));animation:josCsFloat 3.2s ease-in-out infinite; -webkit-tap-highlight-color:transparent}
+#josStageChatLauncher img{display:block;width:100%;height:100%;object-fit:contain}
+#josStageChatLauncher .jos-cs-bubble{position:absolute;right:75px;top:0;width:190px;max-width:calc(100vw - 165px);padding:10px 12px;border:2px solid #0878d1;border-radius:16px;background:#fff;color:#0756a4;font-size:12px;line-height:1.25;font-weight:850;text-align:center;box-shadow:0 5px 16px #073c6a24}
+#josStageChatLauncher .jos-cs-bubble:after{content:"";position:absolute;right:12px;bottom:-8px;width:13px;height:13px;background:#fff;border-right:2px solid #0878d1;border-bottom:2px solid #0878d1;transform:rotate(45deg)}
+#josStageChatLauncher .jos-cs-chat-dot{position:absolute;right:2px;bottom:8px;width:38px;height:38px;border:3px solid #fff;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#21a4f4,#0756a4);color:#fff;font-size:16px;letter-spacing:1px;box-shadow:0 4px 12px #003c7655}
+@keyframes josCsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:520px){#josStageChatLauncher{right:8px;bottom:88px;width:128px;height:166px}#josStageChatLauncher .jos-cs-bubble{right:66px;width:178px;font-size:11px;padding:9px 10px}}
+@media(prefers-reduced-motion:reduce){#josStageChatLauncher{animation:none}#josStageChatLauncher img{animation:none}}
 </style>
-<button id="josStageChatLauncher" type="button" onclick="window.location.href='chat.html'">💬 Chat Admin</button>
-
+<a id="josStageChatLauncher" href="chat.html" aria-label="Buka chat admin JOS">
+ <span class="jos-cs-bubble">Halo Kak!<br>Ada yang bisa kami bantu?</span>
+ <img src="jos-cs-virtual.svg" alt="CS Virtual JOS melambaikan tangan" loading="eager">
+ <span class="jos-cs-chat-dot" aria-hidden="true">•••</span>
+</a>

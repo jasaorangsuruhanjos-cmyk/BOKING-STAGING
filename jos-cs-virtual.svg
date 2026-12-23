@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 480" role="img" aria-labelledby="title desc">
+<title id="title">CS Virtual JOS</title><desc id="desc">Karakter customer service JOS perempuan melambaikan tangan.</desc>
+<defs>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffe0c8"/><stop offset="1" stop-color="#f3ae83"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#21a4f4"/><stop offset=".55" stop-color="#0878d1"/><stop offset="1" stop-color="#064b9b"/></linearGradient>
+ <linearGradient id="cap" x2="0" y2="1"><stop stop-color="#38baff"/><stop offset=".55" stop-color="#0879d9"/><stop offset="1" stop-color="#064b9c"/></linearGradient>
+ <linearGradient id="hair" x2=".8" y2="1"><stop stop-color="#76503e"/><stop offset=".5" stop-color="#39241e"/><stop offset="1" stop-color="#1c1514"/></linearGradient>
+ <linearGradient id="white" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e8f4ff"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shine"><feGaussianBlur stdDeviation="2"/></filter>
+</defs>
+<!-- ponytail and hair silhouette -->
+<path d="M274 104 C350 72 390 135 368 212 C359 248 390 276 372 319 C355 361 312 344 291 308 L265 180Z" fill="url(#hair)" stroke="#211817" stroke-width="5"/>
+<path d="M300 184 C350 178 363 224 345 270 C335 296 351 312 364 319" fill="none" stroke="#9a6a51" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+<!-- torso -->
+<path d="M111 460 C119 360 142 307 196 292 L279 292 C338 312 363 374 376 460Z" fill="url(#blue)" stroke="#07539d" stroke-width="6" filter="url(#shadow)"/>
+<path d="M187 296 L225 331 L258 296 L281 315 L254 355 L194 355 L166 316Z" fill="#f7fbff" stroke="#d7ebfb" stroke-width="4"/>
+<path d="M197 304 L224 329 L250 304 L239 350 L209 350Z" fill="#172b3c"/>
+<path d="M224 330 L224 454" stroke="#75caff" stroke-width="4" opacity=".65"/>
+<circle cx="224" cy="374" r="5" fill="#d8efff"/><circle cx="224" cy="405" r="5" fill="#d8efff"/>
+<!-- waving arm -->
+<g id="wave-arm" style="transform-box:fill-box;transform-origin:90% 90%;animation:josWave 1.25s ease-in-out infinite">
+ <path d="M154 333 C128 309 109 278 91 247 C80 226 69 205 64 183 C60 165 72 154 85 160 C99 166 111 196 122 216 L119 170 C118 151 130 143 142 151 C153 159 151 188 154 207 L160 166 C163 149 178 145 188 157 C197 169 185 204 181 220 L198 193 C207 178 223 181 229 194 C235 207 213 241 202 259 C190 285 190 311 203 332Z" fill="url(#skin)" stroke="#d88e6a" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M83 169 Q91 176 94 190 M135 157 Q139 172 139 188 M176 162 Q176 179 170 193" fill="none" stroke="#fff0e7" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+</g>
+<!-- neck -->
+<path d="M204 258 L204 312 Q225 337 249 310 L246 255Z" fill="url(#skin)"/>
+<!-- face hair back -->
+<path d="M155 116 C159 48 302 37 318 135 L309 225 C299 278 267 298 224 292 C177 286 149 247 148 194Z" fill="url(#hair)" stroke="#211817" stroke-width="5"/>
+<!-- face -->
+<path d="M164 138 C168 88 292 77 303 145 L294 220 C287 267 260 284 225 281 C186 278 164 247 159 207Z" fill="url(#skin)" stroke="#d89570" stroke-width="3"/>
+<!-- fringe -->
+<path d="M155 151 C144 91 185 52 251 55 C306 58 327 102 311 161 C293 139 276 123 256 116 C230 141 194 151 155 151Z" fill="url(#hair)" stroke="#211817" stroke-width="5"/>
+<path d="M167 122 C193 79 250 70 290 104" fill="none" stroke="#9a6c56" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+<!-- eyes -->
+<ellipse cx="197" cy="183" rx="18" ry="24" fill="#fff"/><ellipse cx="267" cy="183" rx="18" ry="24" fill="#fff"/>
+<ellipse cx="200" cy="187" rx="10" ry="16" fill="#38241e"/><ellipse cx="264" cy="187" rx="10" ry="16" fill="#38241e"/>
+<circle cx="204" cy="180" r="5" fill="#fff"/><circle cx="268" cy="180" r="5" fill="#fff"/>
+<path d="M178 153 Q196 140 214 153 M247 153 Q266 140 283 153" fill="none" stroke="#38241e" stroke-width="7" stroke-linecap="round"/>
+<path d="M224 202 Q218 216 226 219" fill="none" stroke="#d58e6c" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="181" cy="220" rx="13" ry="7" fill="#f18e89" opacity=".35"/><ellipse cx="277" cy="220" rx="13" ry="7" fill="#f18e89" opacity=".35"/>
+<path d="M199 231 Q225 258 253 230 Q249 262 224 264 Q204 261 199 231Z" fill="#9f3343"/><path d="M205 234 Q226 247 248 234" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<!-- cap -->
+<path d="M143 126 C145 54 199 25 263 39 C310 49 333 84 325 126 L304 144 C258 121 203 119 157 143Z" fill="url(#cap)" stroke="#064a9b" stroke-width="6" filter="url(#shadow)"/>
+<path d="M154 125 C196 105 269 104 321 130 C315 151 296 162 267 161 C220 160 179 148 154 125Z" fill="#0874ca" stroke="#064a9b" stroke-width="5"/>
+<path d="M170 81 C198 47 253 42 285 68" fill="none" stroke="#a7e4ff" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+<!-- headset -->
+<path d="M145 168 C132 91 182 52 236 51 C292 51 322 95 311 169" fill="none" stroke="#27384b" stroke-width="12" stroke-linecap="round"/>
+<rect x="132" y="153" width="27" height="58" rx="13" fill="#34485d" stroke="#182a3a" stroke-width="4"/>
+<rect x="299" y="151" width="28" height="60" rx="13" fill="#34485d" stroke="#182a3a" stroke-width="4"/>
+<path d="M312 202 Q318 238 282 247 L260 247" fill="none" stroke="#29394a" stroke-width="7" stroke-linecap="round"/>
+<circle cx="256" cy="247" r="9" fill="#25384a"/>
+<!-- logo patches use the original JOS app logo asset without redrawing it -->
+<rect x="202" y="77" width="63" height="48" rx="8" fill="url(#white)" stroke="#c9e9ff" stroke-width="2"/>
+<image x="205" y="79" width="57" height="44" preserveAspectRatio="xMidYMid meet" href="jos-icon-192.png" xlink:href="jos-icon-192.png"/>
+<rect x="273" y="354" width="63" height="48" rx="7" fill="url(#white)" stroke="#c9e9ff" stroke-width="2"/>
+<image x="276" y="356" width="57" height="44" preserveAspectRatio="xMidYMid meet" href="jos-icon-192.png" xlink:href="jos-icon-192.png"/>
+<!-- glossy highlights -->
+<path d="M124 431 C185 394 297 393 356 438" fill="none" stroke="#8bd8ff" stroke-width="5" opacity=".35"/>
+<style>
+@keyframes josWave{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(13deg)}}
+</style>
+</svg>
