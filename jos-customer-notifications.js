@@ -12,6 +12,7 @@
   let currentUserId = null;
   let channel = null;
   let rows = [];
+  let selectedNotificationId = null;
   let isOpen = false;
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -47,6 +48,12 @@
       .jos-stage-notice h3{margin:0 0 7px;font-size:14px;color:#07569a}
       .jos-stage-notice p{margin:0;color:#496176;font-size:12px;line-height:1.55;white-space:pre-line}
       .jos-stage-notice time{display:block;margin-top:9px;color:#8294a4;font-size:10px}
+      .jos-stage-notice{cursor:pointer}
+      .jos-stage-notice:focus{outline:2px solid #75add8;outline-offset:2px}
+      .jos-stage-detail{margin-top:12px;padding-top:12px;border-top:1px solid #dce9f4}
+      .jos-stage-detail img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;background:#f4f8fb;border-radius:12px}
+      .jos-stage-detail .full-message{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#304d63;font-size:13px;line-height:1.65}
+      .jos-stage-detail .detail-label{font-size:10px;color:#8294a4;margin:8px 0 4px}
       .jos-stage-empty{padding:32px 12px;text-align:center;color:#71869a;font-size:13px}
       @media(max-width:380px){
         .top{padding-left:10px!important;padding-right:10px!important}
@@ -122,21 +129,32 @@
       const formatted = date && !Number.isNaN(date.getTime())
         ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
         : '';
-      return `<article class="jos-stage-notice ${item.is_read ? '' : 'unread'}" data-id="${escapeHtml(item.id)}">
-        <h3>${escapeHtml(item.title)}</h3>
-        <p>${escapeHtml(item.body)}</p>
-        <time>${escapeHtml(formatted)}${item.is_read ? ' · Sudah dibaca' : ' · Belum dibaca'}</time>
-      </article>`;
+      const expanded = selectedNotificationId === item.id;
+      const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="Gambar ' + escapeHtml(item.title) + '" loading="lazy" referrerpolicy="no-referrer">' : '';
+      return '<article class="jos-stage-notice ' + (item.is_read ? '' : 'unread') + '" data-id="' + escapeHtml(item.id) + '" tabindex="0" role="button" aria-expanded="' + expanded + '">' +
+        '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.body) + '</p>' +
+        '<time>' + escapeHtml(formatted) + (item.is_read ? ' · Sudah dibaca' : ' · Belum dibaca') + ' · ' + (expanded ? 'Tutup detail' : 'Ketuk untuk melihat detail') + '</time>' +
+        (expanded ? '<div class="jos-stage-detail">' + image + '<div class="detail-label">ISI PESAN</div><div class="full-message">' + escapeHtml(item.body) + '</div></div>' : '') + '</article>';
     }).join('');
-    list.querySelectorAll('.jos-stage-notice.unread').forEach((card) => {
-      card.addEventListener('click', () => markRead(card.dataset.id));
+    list.querySelectorAll('.jos-stage-notice').forEach((card) => {
+      const toggle = async () => {
+        const id = card.dataset.id;
+        selectedNotificationId = selectedNotificationId === id ? null : id;
+        const item = rows.find((entry) => entry.id === id);
+        if (item && !item.is_read) await markRead(id);
+        else renderList();
+      };
+      card.addEventListener('click', toggle);
+      card.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
+      });
     });
   }
 
   async function loadNotifications() {
     if (!db || !currentUserId) return;
     const { data, error } = await db.from(TABLE)
-      .select('id,title,body,is_read,created_at,order_id,event_key')
+      .select('id,title,body,image_url,is_read,created_at,order_id,event_key')
       .eq('customer_id', currentUserId)
       .eq('source_app', 'JOS')
       .eq('environment', ENVIRONMENT)
