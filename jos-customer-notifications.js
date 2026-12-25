@@ -132,9 +132,8 @@
       const expanded = selectedNotificationId === item.id;
       const image = item.image_url ? '<img src="' + escapeHtml(item.image_url) + '" alt="Gambar ' + escapeHtml(item.title) + '" loading="lazy" referrerpolicy="no-referrer">' : '';
       return '<article class="jos-stage-notice ' + (item.is_read ? '' : 'unread') + '" data-id="' + escapeHtml(item.id) + '" tabindex="0" role="button" aria-expanded="' + expanded + '">' +
-        '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.body) + '</p>' +
-        '<time>' + escapeHtml(formatted) + (item.is_read ? ' · Sudah dibaca' : ' · Belum dibaca') + ' · ' + (expanded ? 'Tutup detail' : 'Ketuk untuk melihat detail') + '</time>' +
-        (expanded ? '<div class="jos-stage-detail">' + image + '<div class="detail-label">ISI PESAN</div><div class="full-message">' + escapeHtml(item.body) + '</div></div>' : '') + '</article>';
+        '<h3>' + escapeHtml(item.title) + '</h3>' +
+        (expanded ? '<div class="jos-stage-detail">' + image + '<div class="detail-label">ISI PESAN</div><div class="full-message">' + escapeHtml(item.body) + '</div><time>' + escapeHtml(formatted) + (item.is_read ? ' · Sudah dibaca' : ' · Belum dibaca') + '</time></div>' : '') + '</article>';
     }).join('');
     list.querySelectorAll('.jos-stage-notice').forEach((card) => {
       const toggle = async () => {
