@@ -3100,7 +3100,7 @@ josLoadCustomerOrders=async function(){
 (()=> {
  const SUPA='https://aqhfkcdglfijdtsgyzmq.supabase.co',KEY='sb_publishable_Ymh1RsVe9Ba9No27l58jGA_hpD04lSw';
  const allowed=['color','backgroundColor','fontSize','fontWeight','textAlign','padding','margin','width','borderRadius','display'];
- const safeValue=v=>typeof v==='string'&&!/[;{}]|url\\s*\\(|expression/i.test(v)&&v.length<100;
+ const safeValue=v=>typeof v==='string'&&!/[;{}]|url\s*\(|expression/i.test(v)&&v.length<100;
  function apply(list){(list||[]).forEach(item=>{if(!item||typeof item.selector!=='string')return;let el;try{el=document.querySelector(item.selector)}catch(_){return}if(!el)return;if(typeof item.text==='string'&&el.children.length===0)el.textContent=item.text;if(el.tagName.toLowerCase()==='img'&&typeof item.src==='string'){try{const u=new URL(item.src,location.href);if(u.protocol==='https:')el.src=u.href;}catch(_){}}Object.entries(item.styles||{}).forEach(([k,v])=>{if(allowed.includes(k)&&safeValue(v))el.style[k]=v;});});}
  async function load(){try{const db=window.supabase.createClient(SUPA,KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'jos-site-public-reader'}});const {data,error}=await db.from('jos_website_published').select('content').eq('id','main').maybeSingle();if(!error&&data?.content?.overrides)apply(data.content.overrides);}catch(e){console.warn('JOS site builder load:',e);}}
  load();
