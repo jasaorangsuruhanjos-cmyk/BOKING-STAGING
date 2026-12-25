@@ -114,7 +114,7 @@
     const list = $('#josStageNotificationList');
     if (!list) return;
     if (!rows.length) {
-      list.innerHTML = '<div class="jos-stage-empty">Belum ada notifikasi pembayaran.</div>';
+      list.innerHTML = '<div class="jos-stage-empty">Belum ada notifikasi.</div>';
       return;
     }
     list.innerHTML = rows.map((item) => {
