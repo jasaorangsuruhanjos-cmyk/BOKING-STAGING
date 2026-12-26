@@ -1693,7 +1693,7 @@ function showAll(){
 }
 // Fallback interaksi: tombol Lihat Semua dan kategori Lainnya selalu membuka katalog.
 document.addEventListener('click',function(event){
-  const trigger=event.target.closest('a[onclick*="showAll"], .cat[data-filter="Lainnya"], [data-drawer="services"], .nav[data-nav="Layanan"]');
+  const trigger=event.target.closest('a[onclick*="showAll"], .cat[data-filter="Lainnya"], .nav[data-nav="Layanan"]');
   if(!trigger)return;
   event.preventDefault();
   event.stopImmediatePropagation();
