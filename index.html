@@ -933,32 +933,25 @@ let josMovingTransportLastCalc=null;
 let josMovingTransportBusy=false;
 function josGetOrderPricing(option, mitraCount){
  if(!option)return null;
- // Terima format nominal Indonesia Rp150.000 maupun Rp150,000.
+ // Harga pelanggan tetap mengikuti total lama (tarif + 20%).
+ // Total tersebut kini dibagi: JOS 20%, mitra 80%.
  const match=String(option).match(/Rp\s*([\d.,]+)/i);
  if(!match)return null;
  const price=Number(match[1].replace(/[^0-9]/g,''));
  if(!Number.isFinite(price)||price<=0)return null;
- if(selectedService?.dataset?.name==='Jasa Antar Jemput'){
-  const route=josPickupDeliveryLastCalc;if(!route)return null;
-  const admin=Math.round(price*.20);return {subtotal:price,admin,total:price+admin,breakdown:rupiah(price)+' untuk rute '+route.distanceKm.toFixed(1)+' km',notes:[],unitQty:1,mitraFee:price};
- }
  const perMitra=/per\s+mitra/i.test(option);
  const qty=perMitra?Math.max(1,Math.min(10,Number(mitraCount)||1)):1;
  let subtotal=price*qty;
- let mitraFee=perMitra?price:null;
  let breakdown=rupiah(price)+(perMitra?' × '+qty+' mitra':' (tarif pilihan)');
- let notes=[];
+ const notes=[];
  if(/mulai\s+Rp/i.test(option))return null;
  if(/konfirmasi admin|harga setelah pemeriksaan/i.test(option))return null;
  if(selectedService?.dataset?.name==='Pindahan & Angkut Barang'){
   const vehicleSelect=document.getElementById('movingVehicle');
-  const vehicleOption=vehicleSelect?.selectedOptions?.[0];
-  const vehicleBase=Number(vehicleOption?.dataset?.base||0);
   if(vehicleSelect?.value&&!(josMovingTransportLastCalc?.vehicle===vehicleSelect.value))return null;
   const vehicle=vehicleSelect?.value?josMovingTransportLastCalc.fare:0;
   const packing=document.getElementById('movingPacking')?.checked?75000*qty:0;
   subtotal+=vehicle+packing;
-  if(perMitra && packing)mitraFee+=75000;
   if(vehicle)breakdown+=' + kendaraan '+rupiah(vehicle)+' / 1 trip ('+josMovingTransportLastCalc.distanceKm.toFixed(1)+' km)';
   if(packing)breakdown+=' + packing '+rupiah(packing)+' ('+rupiah(75000)+' × '+qty+' mitra)';
  }
@@ -967,8 +960,11 @@ function josGetOrderPricing(option, mitraCount){
   const machine=large?75000:(document.getElementById('grassMachine')?.checked?75000:0);
   if(machine){subtotal+=machine;breakdown+=' + sewa mesin '+rupiah(machine);}
  }
- const admin=Math.round(subtotal*0.20);
- return {subtotal,admin,total:subtotal+admin,breakdown,notes,unitQty:qty,mitraFee};
+ // Pertahankan harga pelanggan persis seperti rumus lama.
+ const total=subtotal+Math.round(subtotal*0.20);
+ const admin=total*0.20;
+ const mitraFee=(total*0.80)/qty;
+ return {subtotal,admin,total,breakdown,notes,unitQty:qty,mitraFee};
 }
 
 /* Address autocomplete for moving and pickup/delivery forms */
@@ -1094,7 +1090,7 @@ async function josCalculateMovingTransport(force=false){
   const extraKm=Math.max(0,Math.ceil(distanceKm-10-1e-9));
   const fare=base+extraKm*perKm;
   josMovingTransportLastCalc={vehicle,routeKey,distanceKm,extraKm,base,perKm,fare};
-  const vehicleAdmin=Math.round(fare*.20),vehicleTotal=fare+vehicleAdmin;
+  const vehicleTotal=fare+Math.round(fare*.20),vehicleAdmin=vehicleTotal*.20;
   if(status)status.innerHTML='<b>Jarak kendaraan: '+distanceKm.toFixed(1)+' km</b><br>Tarif dasar (10 km pertama): <b>'+rupiah(base)+'</b><br>'+(extraKm?'Tambahan jarak: <b>'+extraKm+' km × '+rupiah(perKm)+'/km = '+rupiah(extraKm*perKm)+'</b><br>':'Tambahan jarak: <b>Rp0</b><br>')+'Tarif kendaraan / 1 trip: <b>'+rupiah(fare)+'</b><br>Admin JOS 20%: <b>'+rupiah(vehicleAdmin)+'</b><br><span style="color:#0878c9;font-weight:800">Estimasi kendaraan termasuk admin: '+rupiah(vehicleTotal)+'</span>';
   updateOrderEstimate(document.getElementById('serviceDetail')?.value||'');
   return josMovingTransportLastCalc;
@@ -1131,12 +1127,12 @@ async function josCalculatePickupDelivery(force=false){
   const distanceKm=routeData.routes[0].distance/1000;
   const extraKm=Math.max(0,Math.ceil(distanceKm-JOS_PICKUP_DELIVERY_RATE.baseKm-1e-9));
   const fare=JOS_PICKUP_DELIVERY_RATE.firstFiveKmFare+extraKm*JOS_PICKUP_DELIVERY_RATE.perKmAfterBase;
-  const admin=Math.round(fare*.20),total=fare+admin;
+  const total=fare+Math.round(fare*.20),admin=total*.20;
   josPickupDeliveryLastCalc={distanceKm,fare,admin,total,points,route:fields.map(el=>el.value.trim())};
   const detail='Tarif antar jemput — Rp'+fare.toLocaleString('id-ID')+' | Jarak rute '+distanceKm.toFixed(1)+' km';
   document.getElementById('serviceDetail').value=detail;
   const estimate=document.getElementById('priceEstimate');
-  if(estimate)estimate.innerHTML='Estimasi total: '+rupiah(total)+'<small>Jarak rute kendaraan: '+distanceKm.toFixed(1)+' km. Tarif jasa: Rp50.000 untuk 5 km pertama, lalu Rp3.000 untuk setiap km di atas 5 km. Tarif jasa: '+rupiah(fare)+'. Admin JOS 20%: '+rupiah(admin)+'. Kilometer pada tiap tahap tambahan dibulatkan ke atas.</small>';
+  if(estimate)estimate.innerHTML='Estimasi total: '+rupiah(total)+'<small>Jarak rute kendaraan: '+distanceKm.toFixed(1)+' km. Tarif jasa: Rp50.000 untuk 5 km pertama, lalu Rp3.000 untuk setiap km di atas 5 km. Tarif jasa: '+rupiah(fare)+'. Komisi JOS 20%: '+rupiah(admin)+'. Kilometer pada tiap tahap tambahan dibulatkan ke atas.</small>';
   if(box)box.innerHTML='Jarak rute: <b>'+distanceKm.toFixed(1)+' km</b><br>Tarif jasa: <b>'+rupiah(fare)+'</b><br>Admin JOS 20%: '+rupiah(admin)+'<br><span style="color:#0878c9">Estimasi total: '+rupiah(total)+'</span>';
   const summary=document.getElementById('selectedChoiceSummary');if(summary)summary.textContent='Tarif otomatis berdasarkan jarak '+distanceKm.toFixed(1)+' km: '+rupiah(fare);
   return josPickupDeliveryLastCalc;
@@ -1152,7 +1148,7 @@ function updateOrderEstimate(option){
  const pricing=josGetOrderPricing(option,document.getElementById('mitraCount')?.value||1);
  if(!pricing){estimate.innerHTML='Estimasi harga akhir: belum dapat dihitung<small>Pilihan ini belum memiliki tarif tetap. Admin perlu menetapkan harga sebelum pekerjaan dimulai.</small>';return;}
  const extra=pricing.notes.length?' '+pricing.notes.join(' '):'';
- estimate.innerHTML='Estimasi harga akhir: '+rupiah(pricing.total)+'<small>Subtotal: '+rupiah(pricing.subtotal)+' ('+pricing.breakdown+') + biaya admin JOS 20% ('+rupiah(pricing.admin)+').'+extra+'</small>';
+ estimate.innerHTML='Harga pelanggan: '+rupiah(pricing.total)+'<small>'+pricing.breakdown+'. Komisi JOS 20%: '+rupiah(pricing.admin)+'. Bagian mitra 80%: '+rupiah(pricing.mitraFee)+(pricing.unitQty>1?' per mitra':'')+'.'+extra+'</small>';
 }
 document.getElementById('mitraCount')?.addEventListener('change',()=>updateOrderEstimate(document.getElementById('serviceDetail')?.value||''));
 document.getElementById('movingVehicle')?.addEventListener('change',()=>{josMovingTransportLastCalc=null;josCalculateMovingTransport(true);updateOrderEstimate(document.getElementById('serviceDetail')?.value||'');});
@@ -1165,7 +1161,7 @@ const JOS_SERVICE_OPTIONS={
 'Cleaning Service':['Cleaning kos — Rp150.000 per mitra','Cleaning rumah / kantor — area kecil — Rp150.000 per mitra','Cleaning rumah / kantor — area sedang — Rp200.000 per mitra','Cleaning rumah / kantor — area besar — Rp250.000 per mitra'],
 'Potong Rumput':['Area kecil — Rp150.000 per mitra (tanpa mesin)','Area sedang — Rp200.000 per mitra (opsional sewa mesin Rp75.000)','Area besar — Rp300.000 per mitra (wajib sewa mesin Rp75.000)'],
 'Pertukangan':['Pekerjaan ringan — Rp150.000 per mitra','Pekerjaan sedang — Rp225.000 per mitra','Pekerjaan berat — Rp350.000 per mitra'],
-'Kusen, Jendela & Aluminium':['Tukang — Rp250.000 per mitra (maks. 8 jam)','Helper — Rp200.000 per mitra (maks. 8 jam)','Borongan — survei Rp100.000 + admin 20% (biaya survei tidak dapat dikembalikan)','Lembur tukang — tambahan Rp20.000 per jam','Lembur helper — tambahan Rp15.000 per jam'],
+'Kusen, Jendela & Aluminium':['Tukang — Rp250.000 per mitra (maks. 8 jam)','Helper — Rp200.000 per mitra (maks. 8 jam)','Borongan — survei Rp100.000 (biaya survei tidak dapat dikembalikan)','Lembur tukang — tambahan Rp20.000 per jam','Lembur helper — tambahan Rp15.000 per jam'],
 'Cuci Toren Air':['300 liter (kecil) — Rp125.000 per toren','510–650 liter (sedang) — Rp150.000 per toren','700–1.100 liter (besar) — Rp200.000 per toren','1.150–1.600 liter (super) — Rp250.000 per toren','1.650–2.200 liter (super besar) — Rp300.000 per toren','2.250–3.300 liter (jumbo) — Rp350.000 per toren','3.350–4.300 liter (super jumbo) — Rp400.000 per toren','4.350–5.300 liter (super jumbo XXL) — Rp450.000 per toren'],
 'Pijat Relaksasi':['60 menit — Rp125.000','90 menit — Rp175.000','120 menit — Rp225.000','Tambahan durasi — Rp50.000 per 30 menit'],
 'Jasa Supir':['Pekerjaan ringan — Rp150.000 per mitra','Pekerjaan sedang — Rp200.000 per mitra','Pekerjaan berat — Rp300.000 per mitra','Lembur — tambahan Rp25.000 per jam'],
@@ -1490,7 +1486,7 @@ async function sendOrder(){
    ' | Jam: '+(jobTime||'-')+
    ' | Jumlah mitra: '+mitraCount+
    ' | Catatan: '+(jobNote||'-')+
-   (finalEstimate===null?'':' | Rincian: '+orderPricing.breakdown+' | Subtotal: '+rupiah(subtotal)+' | Admin 20%: '+rupiah(adminFee)+' | Estimasi total: '+rupiah(finalEstimate))+
+   (finalEstimate===null?'':' | Rincian: '+orderPricing.breakdown+' | Subtotal: '+rupiah(subtotal)+' | Komisi JOS 20%: '+rupiah(adminFee)+' | Estimasi total: '+rupiah(finalEstimate))+
    (customerMedia.length?' | Foto/video area kerja: '+customerMedia.map((m,i)=>(i+1)+'. '+m.name+' ('+m.type+'): '+m.url).join(' | '):'');
   const rec={
    customer_id:user.id,kode_order:code,source_app:'JOS',nama_pelanggan:name,
