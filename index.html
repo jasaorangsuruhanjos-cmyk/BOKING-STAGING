@@ -3118,6 +3118,88 @@ josLoadCustomerOrders=async function(){
 <script src="jos-customer-notifications.js"></script>
 
 
+
+<style id="jos-services-navigation-final-fix">
+/* Layanan adalah tampilan katalog penuh, bukan konten Beranda. */
+body.jos-catalog-open main > :not(#services):not(#cards):not(#empty) { display:none !important; }
+body.jos-catalog-open main #services { display:flex !important; }
+body.jos-catalog-open main #services h2 { display:block !important; }
+body.jos-catalog-open main #services a { display:none !important; }
+body.jos-catalog-open main #cards {
+  display:grid !important; visibility:visible !important; opacity:1 !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+}
+body.jos-catalog-open main #cards .service {
+  display:flex !important; visibility:visible !important; opacity:1 !important;
+  pointer-events:auto !important;
+}
+body.jos-catalog-open main #empty { display:none !important; }
+@media(max-width:560px){
+  body.jos-catalog-open main #cards { grid-template-columns:1fr !important; }
+}
+</style>
+<script id="jos-services-navigation-final-fix">
+(function(){
+  function catalog(){
+    document.body.classList.add('services-page','all-services-mode','jos-catalog-open');
+    document.querySelectorAll('.nav[data-nav]').forEach(function(b){
+      b.classList.toggle('active',b.dataset.nav==='Layanan');
+    });
+    var label=document.getElementById('josPageStatus');
+    if(label) label.textContent='Layanan';
+    document.querySelectorAll('.cat').forEach(function(c){c.classList.remove('active');});
+    var search=document.getElementById('search');
+    if(search) search.value='';
+    var heading=document.querySelector('#services h2');
+    if(heading) heading.textContent='Semua Layanan JOS';
+    var cards=document.getElementById('cards');
+    if(cards){
+      cards.classList.add('expanded');
+      cards.style.setProperty('display','grid','important');
+      cards.style.visibility='visible';
+      cards.style.opacity='1';
+      cards.querySelectorAll('.service').forEach(function(card){
+        card.style.setProperty('display','flex','important');
+        card.style.visibility='visible';
+        card.style.opacity='1';
+        card.style.pointerEvents='auto';
+      });
+    }
+    var empty=document.getElementById('empty');
+    if(empty) empty.style.display='none';
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+  function home(){
+    document.body.classList.remove('services-page','all-services-mode','jos-catalog-open');
+    var cards=document.getElementById('cards');
+    if(cards){cards.classList.remove('expanded');cards.style.removeProperty('display');}
+    var heading=document.querySelector('#services h2');
+    if(heading) heading.textContent='Rekomendasi untukmu';
+    var search=document.getElementById('search');
+    if(search) search.value='';
+    if(typeof filterServices==='function') filterServices('');
+    document.querySelectorAll('.nav[data-nav]').forEach(function(b){
+      b.classList.toggle('active',b.dataset.nav==='Beranda');
+    });
+    var label=document.getElementById('josPageStatus');
+    if(label) label.textContent='Beranda';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  window.showAll=catalog;
+  window.showHome=home;
+  window.josBottomNavigate=function(destination){
+    if(destination==='services') catalog();
+    else if(destination==='home') home();
+  };
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.nav[data-nav="Layanan"], .cat[data-filter="Lainnya"], a[onclick*="showAll"]');
+    if(!btn) return;
+    e.preventDefault();
+    catalog();
+  },true);
+})();
+</script>
+
 </body>
 
 
