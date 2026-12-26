@@ -1673,12 +1673,32 @@ function showAll(){
   const search=document.getElementById('search');
   if(search)search.value='';
   const cardsArea=document.getElementById('cards');
+  if(!cardsArea)return;
   cardsArea.classList.add('expanded');
-  document.querySelector('#services h2').textContent='Semua Layanan JOS';
-  filterServices('');
+  cardsArea.style.display='grid';
+  cardsArea.style.visibility='visible';
+  cardsArea.style.opacity='1';
+  const heading=document.querySelector('#services h2');
+  if(heading)heading.textContent='Semua Layanan JOS';
+  if(typeof filterServices==='function')filterServices('');
+  // Reset filter inline pada seluruh kartu agar daftar tidak mewarisi status tersembunyi.
+  cardsArea.querySelectorAll('.service').forEach(card=>{
+    card.style.display='flex';
+    card.style.visibility='visible';
+    card.style.opacity='1';
+    card.style.pointerEvents='auto';
+  });
   setJosServicesNav();
   window.scrollTo({top:0,behavior:'smooth'});
 }
+// Fallback interaksi: tombol Lihat Semua dan kategori Lainnya selalu membuka katalog.
+document.addEventListener('click',function(event){
+  const trigger=event.target.closest('a[onclick*="showAll"], .cat[data-filter="Lainnya"], [data-drawer="services"], .nav[data-nav="Layanan"]');
+  if(!trigger)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  showAll();
+},true);
 function showHome(){
   document.body.classList.remove('services-page','all-services-mode');
   document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
