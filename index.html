@@ -1091,7 +1091,7 @@ async function josCalculateMovingTransport(force=false){
   const fare=base+extraKm*perKm;
   josMovingTransportLastCalc={vehicle,routeKey,distanceKm,extraKm,base,perKm,fare};
   const vehicleTotal=fare+Math.round(fare*.20),vehicleAdmin=vehicleTotal*.20;
-  if(status)status.innerHTML='<b>Jarak kendaraan: '+distanceKm.toFixed(1)+' km</b><br>Tarif dasar (10 km pertama): <b>'+rupiah(base)+'</b><br>'+(extraKm?'Tambahan jarak: <b>'+extraKm+' km × '+rupiah(perKm)+'/km = '+rupiah(extraKm*perKm)+'</b><br>':'Tambahan jarak: <b>Rp0</b><br>')+'Tarif kendaraan / 1 trip: <b>'+rupiah(fare)+'</b><br>Komisi JOS 20%: <b>'+rupiah(vehicleAdmin)+'</b><br><span style="color:#0878c9;font-weight:800">Estimasi kendaraan termasuk admin: '+rupiah(vehicleTotal)+'</span>';
+  if(status)status.innerHTML='<b>Jarak kendaraan: '+distanceKm.toFixed(1)+' km</b><br>Tarif dasar (10 km pertama): <b>'+rupiah(base)+'</b><br>'+(extraKm?'Tambahan jarak: <b>'+extraKm+' km × '+rupiah(perKm)+'/km = '+rupiah(extraKm*perKm)+'</b><br>':'Tambahan jarak: <b>Rp0</b><br>')+'Tarif kendaraan / 1 trip: <b>'+rupiah(fare)+'</b><br>Komisi JOS 20%: <b>'+rupiah(vehicleAdmin)+'</b><br><span style="color:#0878c9;font-weight:800">Harga kendaraan termasuk komisi: '+rupiah(vehicleTotal)+'</span>';
   updateOrderEstimate(document.getElementById('serviceDetail')?.value||'');
   return josMovingTransportLastCalc;
  }catch(error){
@@ -1133,7 +1133,7 @@ async function josCalculatePickupDelivery(force=false){
   document.getElementById('serviceDetail').value=detail;
   const estimate=document.getElementById('priceEstimate');
   if(estimate)estimate.innerHTML='Estimasi total: '+rupiah(total)+'<small>Jarak rute kendaraan: '+distanceKm.toFixed(1)+' km. Tarif jasa: Rp50.000 untuk 5 km pertama, lalu Rp3.000 untuk setiap km di atas 5 km. Tarif jasa: '+rupiah(fare)+'. Komisi JOS 20%: '+rupiah(admin)+'. Kilometer pada tiap tahap tambahan dibulatkan ke atas.</small>';
-  if(box)box.innerHTML='Jarak rute: <b>'+distanceKm.toFixed(1)+' km</b><br>Tarif jasa: <b>'+rupiah(fare)+'</b><br>Admin JOS 20%: '+rupiah(admin)+'<br><span style="color:#0878c9">Estimasi total: '+rupiah(total)+'</span>';
+  if(box)box.innerHTML='Jarak rute: <b>'+distanceKm.toFixed(1)+' km</b><br>Tarif jasa: <b>'+rupiah(fare)+'</b><br>Komisi JOS 20%: '+rupiah(admin)+'<br><span style="color:#0878c9">Estimasi total: '+rupiah(total)+'</span>';
   const summary=document.getElementById('selectedChoiceSummary');if(summary)summary.textContent='Tarif otomatis berdasarkan jarak '+distanceKm.toFixed(1)+' km: '+rupiah(fare);
   return josPickupDeliveryLastCalc;
  }catch(error){josPickupDeliveryLastCalc=null;if(box)box.textContent=error.message;const estimate=document.getElementById('priceEstimate');if(estimate)estimate.textContent='Tarif belum dapat dihitung. Periksa alamat atau coba kembali.';return null;}
