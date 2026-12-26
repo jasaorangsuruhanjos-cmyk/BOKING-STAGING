@@ -3247,6 +3247,74 @@ body.jos-catalog-open main #cards .price{font-size:12px!important}
 body.jos-catalog-open main #cards .add{flex:0 0 34px!important;width:34px!important;height:34px!important}
 </style>
 
+
+<style id="jos-production-catalog-visual-match">
+/* Samakan katalog Layanan staging dengan tampilan produksi: kisi ikon 4 kolom. */
+body.jos-catalog-open main #services{margin:8px 0 14px!important}
+body.jos-catalog-open main #services h2{display:none!important}
+body.jos-catalog-open main #cards{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;
+ grid-auto-columns:unset!important;
+ gap:16px 8px!important;
+ overflow:visible!important;
+ padding:4px 0 24px!important;
+ margin:0!important;
+}
+body.jos-catalog-open main #cards .service{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ overflow:visible!important;
+ text-align:center!important;
+ cursor:pointer!important;
+}
+body.jos-catalog-open main #cards .service-art{
+ display:grid!important;
+ place-items:center!important;
+ width:min(100%,106px)!important;
+ min-width:0!important;
+ max-width:106px!important;
+ height:106px!important;
+ min-height:106px!important;
+ flex:none!important;
+ margin:0 auto 8px!important;
+ border-radius:25px!important;
+ font-size:48px!important;
+}
+body.jos-catalog-open main #cards .service-info{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ padding:0 2px!important;
+}
+body.jos-catalog-open main #cards .service-info h3{
+ display:block!important;
+ margin:0!important;
+ font-size:12px!important;
+ line-height:1.3!important;
+ font-weight:800!important;
+ text-align:center!important;
+}
+body.jos-catalog-open main #cards .service-info p,
+body.jos-catalog-open main #cards .service-bottom{display:none!important}
+@media(max-width:380px){
+ body.jos-catalog-open main #cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ body.jos-catalog-open main #cards .service-art{width:min(100%,96px)!important;height:96px!important;min-height:96px!important}
+}
+</style>
+
 </body>
 
 
