@@ -169,7 +169,8 @@ main{padding:17px 16px 10px}.section-head{display:flex;align-items:center;justif
 #cards.expanded .add{width:21px;height:21px;flex:0 0 21px;font-size:14px;border-radius:7px}
 
 /* Mode semua layanan: langsung fokus ke katalog, tanpa label/tautan pengantar. */
-body.all-services-mode #services{display:none!important}
+/* Jangan sembunyikan #services: katalog tetap harus tampil saat mode Semua Layanan aktif. */
+body.all-services-mode #services{display:block!important}
 body.all-services-mode .section-head a{display:none!important}
 
 /* Header pencarian ringkas di posisi paling atas + menu geser dari kiri. */
