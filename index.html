@@ -1118,7 +1118,7 @@ body.jos-order-open .bottom{display:none!important}
 <button type="button" class="portal-submit" onclick="josPortalLogout()">Keluar dari akun</button>
 </div>
 
-<div class="portal-card hidden" id="josMitraProfileBox"><h3>Portal Mitra</h3><p id="josMitraProfileStatus">Lengkapi pendaftaran mitra.</p><p class="portal-note">Kontak resmi bantuan JOS: <a href="mailto:admin@jasaorangsuruhan.my.id">admin@jasaorangsuruhan.my.id</a></p><form id="josMitraProfileForm"><label>Nama lengkap</label><input id="josMitraFullName" required=""/><label>WhatsApp</label><input id="josMitraFullWA" required=""/><label>Alamat domisili</label><textarea id="josMitraAddress" required=""></textarea><label>Kota/Kabupaten</label><input id="josMitraCity" required=""/><label>Keahlian layanan</label><input id="josMitraSkills" placeholder="Contoh: Cleaning, Pindahan, TKBM" required=""/><label>Pengalaman</label><textarea id="josMitraExperience"></textarea><button class="portal-submit">Simpan pendaftaran mitra</button></form><div class="hidden" id="josMitraDash"><h3>Orderan tersedia</h3><div class="portal-list" id="josMitraAvailable"></div><h3>Orderan saya</h3><div class="portal-list" id="josMitraMine"></div></div><button class="portal-submit" onclick="josPortalLogout()">Keluar dari akun mitra</button></div>
+<div class="portal-card hidden" id="josMitraProfileBox"><h3>Portal Mitra</h3><p id="josMitraProfileStatus">Lengkapi pendaftaran mitra.</p><p class="portal-note">Kontak resmi bantuan JOS: <a href="mailto:admin@jasaorangsuruhan.my.id">admin@jasaorangsuruhan.my.id</a></p><form id="josMitraProfileForm"><label>Nama lengkap</label><input id="josMitraFullName" required=""/><label>WhatsApp</label><input id="josMitraFullWA" required=""/><label>Alamat domisili</label><textarea id="josMitraAddress" required=""></textarea><label>Kota/Kabupaten</label><input id="josMitraCity" required=""/><label>Keahlian layanan</label><input id="josMitraSkills" placeholder="Contoh: Cleaning, Pindahan, TKBM" required=""/><label>Pengalaman</label><textarea id="josMitraExperience"></textarea><button class="portal-submit">Simpan pendaftaran mitra</button></form><div class="hidden" id="josMitraDash"><section id="josMitraRatingPanel" style="margin:14px 0;padding:14px;border:1px solid #f1d58a;border-radius:14px;background:#fffbeb"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="margin:0">⭐ Penilaian Saya</h3><button type="button" onclick="josMitraLoadRatings()" style="border:1px solid #e7c96e;border-radius:9px;padding:7px 10px;background:#fff;font-weight:750">↻ Perbarui</button></div><div id="josMitraRatingSummary" style="margin:12px 0">Memuat penilaian...</div><div id="josMitraRatingList" class="portal-list"></div></section><h3>Orderan tersedia</h3><div class="portal-list" id="josMitraAvailable"></div><h3>Orderan saya</h3><div class="portal-list" id="josMitraMine"></div></div><button class="portal-submit" onclick="josPortalLogout()">Keluar dari akun mitra</button></div>
 <div class="portal-card hidden" id="josAdminDashboard"><h3>Dashboard Admin JOS</h3><div class="portal-actions"><button onclick="josAdminLoad('orders')">Semua Pesanan</button><button onclick="josAdminLoad('mitra')">Pendaftaran Mitra</button><button onclick="josAdminLoad('reports')">Laporan Mitra</button><button onclick="josAdminLoad('ratings')">⭐ Penilaian Pelanggan</button></div><div class="portal-list" id="josAdminData"></div><button class="portal-submit" onclick="josPortalLogout()">Keluar dari admin</button></div>
 </div></section>
 <section class="portal-layer" id="josPortalOrders"><div class="portal-wrap"><div class="portal-top"><h2>📦 Pesanan Saya</h2></div><div class="portal-card"><div class="portal-msg" id="josOrdersPortalMessage">Pesanan Anda dapat dibuat tanpa login. Gunakan sesi tamu di perangkat ini atau login akun pelanggan untuk melihat riwayat pesanan.</div><div id="josCustomerHistoryDates" class="jos-customer-history-dates" aria-label="Pilih tanggal riwayat pesanan"></div><div class="portal-list" id="josCustomerOrdersList"></div><div id="josOrdersAuthInvite" class="orders-auth-invite"><strong>Belum ada sesi pelanggan di perangkat ini</strong><p>Anda tetap bisa memesan tanpa membuat akun. Setelah pesanan dikirim, JOS membuat sesi tamu otomatis agar Anda dapat melihat status dan riwayat pesanan di perangkat ini. Login atau amankan akun tamu dengan email agar riwayat dapat dipulihkan saat berganti perangkat.</p><button type="button" class="portal-submit" onclick="openJosPortal('customer')">Login / Daftar (Opsional)</button></div></div></div></section>
@@ -2867,6 +2867,7 @@ async function josLoadMitraProfile(user){
       josEl('josMitraProfileForm').classList.add('hidden');
       josEl('josMitraDash').classList.remove('hidden');
       await josMitraLoadOrders();
+      await josMitraLoadRatings();
     }else{
       josEl('josMitraProfileForm').classList.remove('hidden');
       josEl('josMitraDash').classList.add('hidden');
@@ -2902,6 +2903,31 @@ josEl('josMitraProfileForm').onsubmit=async e=>{
   finally{submit.disabled=false;submit.textContent='Simpan pendaftaran mitra';}
 };
 
+async function josMitraLoadRatings(){
+ const summary=josEl('josMitraRatingSummary');
+ const list=josEl('josMitraRatingList');
+ if(!summary||!list)return;
+ summary.textContent='Memuat penilaian...';list.innerHTML='';
+ try{
+  const {data,error}=await josMitraDb.rpc('jos_mitra_ambil_penilaian_saya');
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:[];
+  if(!rows.length){
+   summary.innerHTML='<strong style="font-size:26px;color:#d99a00">— / 5</strong><div>Belum ada penilaian pelanggan untuk pesanan Anda.</div>';
+   list.innerHTML='';return;
+  }
+  const avg=rows.reduce((sum,r)=>sum+Number(r.rating||0),0)/rows.length;
+  const safeRating=v=>String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  summary.innerHTML='<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><strong style="font-size:32px;color:#b77900">'+avg.toFixed(2)+'</strong><div><div style="color:#d99a00;font-size:23px;letter-spacing:2px">'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</div><small>'+rows.length+' penilaian pelanggan</small></div></div>';
+  list.innerHTML=rows.map(r=>{
+   const score=Math.max(1,Math.min(5,Number(r.rating)||0));
+   const date=r.rated_at?new Date(r.rated_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
+   return '<article class="portal-item"><strong style="color:#b77900;font-size:18px">'+('★'.repeat(score))+('☆'.repeat(5-score))+'</strong><small><b>'+safeRating(r.nama_layanan||'Pesanan JOS')+'</b><br>Kode pesanan: '+safeRating(r.kode_order||'-')+' • '+date+'<br>'+safeRating(r.review||'Pelanggan tidak menambahkan ulasan.')+'</small></article>';
+  }).join('');
+ }catch(e){
+  summary.textContent='Penilaian belum dapat dimuat: '+(e.message||'Silakan coba kembali.');
+ }
+}
 async function josMitraLoadOrders(){
   const {data:{user}}=await josMitraDb.auth.getUser();if(!user)return;
   const {data:profile,error:pe}=await josMitraDb.from('jos_mitra_profiles').select('*').eq('id',user.id).maybeSingle();
