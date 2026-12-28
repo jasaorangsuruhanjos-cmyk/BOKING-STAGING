@@ -914,6 +914,12 @@ body.jos-order-open .bottom{display:none!important}
  </label>
  <p class="choice-hint">Sewa mesin opsional untuk semua ukuran area. Biaya tambahan Rp75.000 jika dipilih.</p>
 </div>
+<div id="josShoppingFields" hidden>
+ <div style="margin:12px 0 8px;padding:12px;border:1px solid #cfe2f1;border-radius:13px;background:#f4f9fe"><b style="display:block;color:#07569a;font-size:14px;margin-bottom:4px">🛒 Alamat toko dan pengantaran</b><small style="color:#657d90">Jasa belanja Rp50.000. Ongkos antar dihitung dari lokasi toko ke alamat tujuan: 10 km pertama Rp50.000, berikutnya Rp4.000/km.</small></div>
+ <div class="jos-address-field"><label class="field" for="josShoppingStoreAddress">Alamat toko / lokasi belanja</label><input id="josShoppingStoreAddress" placeholder="Masukkan alamat toko atau tempat belanja"/><button type="button" class="jos-pick-address" data-address-target="josShoppingStoreAddress">📍 Pilih lokasi toko di peta</button></div>
+ <div class="jos-address-field"><label class="field" for="josShoppingDeliveryAddress">Alamat tujuan pengantaran</label><input id="josShoppingDeliveryAddress" placeholder="Masukkan alamat penerima barang"/><button type="button" class="jos-pick-address" data-address-target="josShoppingDeliveryAddress">📍 Pilih titik tujuan di peta</button></div>
+ <div id="josShoppingFareStatus" style="margin:10px 0;padding:12px;border:1px solid #d5e4ef;border-radius:12px;background:#fff;color:#174365;font-size:13px;line-height:1.55" aria-live="polite">Isi alamat toko dan tujuan untuk menghitung ongkos antar.</div>
+</div>
 <div id="pickupDeliveryAddressFields" hidden>
  <div style="margin:12px 0 8px;padding:12px;border:1px solid #cfe2f1;border-radius:13px;background:#f4f9fe">
   <b style="display:block;color:#07569a;font-size:14px;margin-bottom:4px">📍 Rute perjalanan</b>
@@ -1166,6 +1172,13 @@ let recommendationAutoTimer=setInterval(()=>{
 function rupiah(n){return 'Rp'+Math.round(n).toLocaleString('id-ID')}
 function josGetOrderPricing(option, mitraCount){
  if(!option)return null;
+ const serviceName=selectedService?.dataset?.name||'';
+ if(serviceName==='Jasa Belanja'){
+  const route=josShoppingLastCalc;if(!route)return null;
+  const subtotal=50000+route.deliveryFare;
+  const admin=Math.round(subtotal*.20),mitraFee=Math.max(0,subtotal-admin);
+  return {subtotal,admin,total:subtotal,breakdown:'Jasa belanja Rp50.000 + ongkos antar '+rupiah(route.deliveryFare)+' ('+route.distanceKm.toFixed(1)+' km)',notes:[],unitQty:1,mitraFee};
+ }
  const match=String(option).match(/Rp\s*([\d.,]+)/i);
  if(!match)return null;
  const price=Number(match[1].replace(/[^0-9]/g,''));
@@ -1273,7 +1286,7 @@ document.getElementById('movingVehicle')?.addEventListener('change',()=>{josUpda
 
 const JOS_SERVICE_OPTIONS={
 'Pindahan & Angkut Barang':[],
-'Bongkar Muat / TKBM':['Hanya muat — sedikit — Rp125.000 per mitra','Hanya muat — sedang — Rp150.000 per mitra (minimal 2 mitra)','Hanya muat — banyak — Rp150.000 per mitra (minimal 3 mitra)','Hanya bongkar — sedikit — Rp125.000 per mitra','Hanya bongkar — sedang — Rp150.000 per mitra (minimal 2 mitra)','Hanya bongkar — banyak — Rp150.000 per mitra (minimal 3 mitra)','Bongkar muat — sedikit — Rp150.000 per mitra','Bongkar muat — sedang — Rp200.000 per mitra (minimal 2 mitra)','Bongkar muat — banyak — Rp250.000 per mitra (minimal 4 mitra)'],
+'Bongkar Muat / TKBM':['Hanya muat — sedikit — Rp150.000 per mitra','Hanya muat — sedang — Rp190.000 per mitra (minimal 2 mitra)','Hanya muat — banyak — Rp190.000 per mitra (minimal 3 mitra)','Hanya bongkar — sedikit — Rp150.000 per mitra','Hanya bongkar — sedang — Rp190.000 per mitra (minimal 2 mitra)','Hanya bongkar — banyak — Rp190.000 per mitra (minimal 3 mitra)','Bongkar muat — sedikit — Rp190.000 per mitra','Bongkar muat — sedang — Rp225.000 per mitra (minimal 2 mitra)','Bongkar muat — banyak — Rp300.000 per mitra (minimal 3 mitra)'],
 'Home Cleaning':['Cleaning kos — Rp150.000 per mitra','Cleaning rumah / kantor kecil — Rp150.000 per mitra','Cleaning rumah / kantor sedang — Rp180.000 per mitra (minimal 2 mitra)','Cleaning rumah / kantor besar — Rp200.000 per mitra (minimal 3 mitra)','Cleaning gudang — sortir barang dan rapihkan gudang — Rp150.000 per mitra'],
 'Potong Rumput':['Area kecil — Rp150.000 per mitra','Area sedang — Rp200.000 per mitra (minimal 2 mitra)','Area besar — Rp200.000 per mitra (minimal 3 mitra)'],
 'Pertukangan':['Pekerjaan ringan — Rp120.000 per mitra','Pekerjaan sedang — Rp150.000 per mitra (minimal 2 mitra)','Pekerjaan berat — Rp200.000 per mitra (minimal 2 mitra)'],
@@ -1288,7 +1301,7 @@ const JOS_SERVICE_OPTIONS={
 'Perbaikan Perabot':['Perbaikan ringan — Rp100.000 per mitra','Perbaikan sedang — Rp125.000 per mitra','Perbaikan berat — Rp150.000 per mitra'],
 'Jasa Packing':['Packing sedikit — Rp125.000 per mitra','Packing sedang — Rp150.000 per mitra (minimal 2 mitra)','Packing banyak — Rp200.000 per mitra (minimal 3 mitra)'],
 'Jasa Antar Jemput':[],
-'Jasa Belanja':['Antar barang ke kurir — Rp30.000','Pengantaran 0–5 km — Rp30.000','Pengantaran 6–15 km — Rp50.000','Pengantaran 16–25 km — Rp80.000','Pengantaran 16–25 km — Rp80.000'],
+'Jasa Belanja':[],
 'Jasa Antri':['Antrean singkat — Rp75.000','Antrean sedang — Rp100.000','Antrean lama — Rp150.000'],
 'Jasa Menguburkan Hewan Peliharaan':['Hamster / kelinci / kucing — Rp100.000','Kucing / anjing sedang — Rp125.000','Anjing besar — Rp150.000'],
 'Jasa Kubur Plasenta / Ari Ari':['Jasa kubur plasenta / Ari Ari — Rp100.000'],
@@ -1305,11 +1318,11 @@ function josMovingOptions(){
   :'Pindah kosan — Rp150.000 per mitra';
  return [
   kos,
-  'Pindah rumah — Kecil — Rp150.000 per mitra',
-  'Pindah rumah — Sedang — Rp200.000 per mitra (minimal 2 mitra)',
-  'Pindah rumah — Besar — Rp200.000 per mitra (minimal 3 mitra)',
+  'Pindah rumah — Kecil — Rp180.000 per mitra',
+  'Pindah rumah — Sedang — Rp225.000 per mitra (minimal 2 mitra)',
+  'Pindah rumah — Besar — Rp250.000 per mitra (minimal 4 mitra)',
   'Pindahan kantor — Kecil — Rp200.000 per mitra',
-  'Pindahan kantor — Sedang — Rp200.000 per mitra (minimal 3 mitra)',
+  'Pindahan kantor — Sedang — Rp225.000 per mitra (minimal 2 mitra)',
   'Pindahan kantor — Besar — Rp250.000 per mitra (minimal 4 mitra)'
  ];
 }
@@ -1375,11 +1388,17 @@ function openSheet(card){
  toggle.firstChild.textContent='Pilih paket / detail layanan';
  const isMoving=serviceName==='Pindahan & Angkut Barang';
  const isPickupDelivery=serviceName==='Jasa Antar Jemput';
+ const isShopping=serviceName==='Jasa Belanja';
  const isRequest=serviceName==='Layanan Request Jasa Sesuai Kebutuhan';
  const requestFields=document.getElementById('josRequestServiceFields');
  if(requestFields){requestFields.hidden=!isRequest;document.getElementById('josRequestServiceText').value='';}
  const movingAddons=document.getElementById('movingAddons');
  movingAddons.hidden=!isMoving;
+ const shoppingFields=document.getElementById('josShoppingFields');
+ if(shoppingFields)shoppingFields.hidden=!isShopping;
+ ['josShoppingStoreAddress','josShoppingDeliveryAddress'].forEach(id=>{const field=document.getElementById(id);if(field)field.value='';});
+ josShoppingLastCalc=null;
+ const shoppingStatus=document.getElementById('josShoppingFareStatus');if(shoppingStatus)shoppingStatus.textContent='Isi alamat toko dan tujuan untuk menghitung ongkos antar.';
  const grassMachineWrap=document.getElementById('grassMachineWrap');
  const grassMachine=document.getElementById('grassMachine');
  grassMachineWrap.hidden=serviceName!=='Potong Rumput';
@@ -1388,7 +1407,7 @@ function openSheet(card){
  document.getElementById('movingAddressFields').hidden=!isMoving;
  const pickupDeliveryFields=document.getElementById('pickupDeliveryAddressFields');
  if(pickupDeliveryFields)pickupDeliveryFields.hidden=serviceName!=='Jasa Antar Jemput';
- document.getElementById('serviceAddress').parentElement.hidden=isMoving||serviceName==='Jasa Antar Jemput';
+ document.getElementById('serviceAddress').parentElement.hidden=isMoving||serviceName==='Jasa Antar Jemput'||isShopping;
  ['pickupAddress','deliveryAddress'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
  const extraStops=document.getElementById('extraDeliveryAddresses');if(extraStops)extraStops.innerHTML='';
  josPickupDeliveryLastCalc=null;josMovingTransportLastCalc=null;
@@ -1530,14 +1549,20 @@ async function sendOrder(){
   const phone=document.getElementById('customerPhone').value.trim();
   const isMoving=selectedService?.dataset?.name==='Pindahan & Angkut Barang';
   const isPickupDelivery=selectedService?.dataset?.name==='Jasa Antar Jemput';
+  const isShopping=selectedService?.dataset?.name==='Jasa Belanja';
+  let shoppingPricing=null;
+  if(isShopping){shoppingPricing=await josOrderTimeout(josCalculateShoppingFare(true),30000,'Penghitungan ongkos antar jasa belanja');if(!shoppingPricing){toast('Lengkapi alamat toko dan tujuan, lalu tunggu ongkos antar berhasil dihitung.');resetButton();return;}}
   let pickupDeliveryPricing=null;
   if(isPickupDelivery){pickupDeliveryPricing=await josOrderTimeout(josCalculatePickupDelivery(true),30000,'Penghitungan tarif antar jemput');if(!pickupDeliveryPricing){toast('Lengkapi alamat dan tunggu tarif otomatis berhasil dihitung sebelum mengirim pesanan.');resetButton();return;}}
   const pickupDeliveryStops=isPickupDelivery?josPickupDeliveryInputs().map(el=>el.value.trim()).filter(Boolean):[];
   const movingFrom=document.getElementById('movingFromAddress')?.value.trim()||'';
   const movingTo=document.getElementById('movingToAddress')?.value.trim()||'';
+  const shoppingStore=document.getElementById('josShoppingStoreAddress')?.value.trim()||'';
+  const shoppingDestination=document.getElementById('josShoppingDeliveryAddress')?.value.trim()||'';
   const address=isMoving
    ?'Alamat awal: '+movingFrom+' | Alamat tujuan pindah: '+movingTo
    :isPickupDelivery?pickupDeliveryStops.map((value,index)=>'Alamat '+(index+1)+': '+value).join(' → ')
+   :isShopping?'Toko: '+shoppingStore+' | Tujuan antar: '+shoppingDestination
    :document.getElementById('serviceAddress').value.trim();
   const jobDate=document.getElementById('jobDate').value;
   const jobTime=document.getElementById('jobTime').value;
@@ -1551,7 +1576,7 @@ async function sendOrder(){
   const requiredFields=[
    [document.getElementById('customerName'),'Nama pemesan wajib diisi.'],
    [document.getElementById('customerPhone'),'Nomor WhatsApp wajib diisi.'],
-   ...(isMoving?[[document.getElementById('movingFromAddress'),'Alamat awal pindahan wajib diisi.'],[document.getElementById('movingToAddress'),'Alamat tujuan pindahan wajib diisi.']]:isPickupDelivery?[[document.getElementById('pickupAddress'),'Alamat ambil wajib diisi.'],[document.getElementById('deliveryAddress'),'Alamat antar wajib diisi.'],...[...document.querySelectorAll('#extraDeliveryAddresses input')].map((el,index)=>[el,'Alamat tambahan ke-'+(index+3)+' wajib diisi atau hapus kolomnya.'])]:[[document.getElementById('serviceAddress'),'Alamat layanan wajib diisi.']]),
+   ...(isMoving?[[document.getElementById('movingFromAddress'),'Alamat awal pindahan wajib diisi.'],[document.getElementById('movingToAddress'),'Alamat tujuan pindahan wajib diisi.']]:isPickupDelivery?[[document.getElementById('pickupAddress'),'Alamat ambil wajib diisi.'],[document.getElementById('deliveryAddress'),'Alamat antar wajib diisi.'],...[...document.querySelectorAll('#extraDeliveryAddresses input')].map((el,index)=>[el,'Alamat tambahan ke-'+(index+3)+' wajib diisi atau hapus kolomnya.'])]:isShopping?[[document.getElementById('josShoppingStoreAddress'),'Alamat toko / lokasi belanja wajib diisi.'],[document.getElementById('josShoppingDeliveryAddress'),'Alamat tujuan pengantaran wajib diisi.']]:[[document.getElementById('serviceAddress'),'Alamat layanan wajib diisi.']]),
    [document.getElementById('jobDate'),'Tanggal pekerjaan wajib dipilih.'],
    [document.getElementById('jobTime'),'Jam pekerjaan wajib dipilih.']
   ];
@@ -1618,6 +1643,7 @@ async function sendOrder(){
   const orderDescription=detail+
    (isMoving?' | Alamat awal: '+movingFrom+' | Alamat tujuan pindah: '+movingTo:'')+
    (isPickupDelivery?' | Rute antar jemput: '+pickupDeliveryStops.map((value,index)=>(index+1)+'. '+value).join(' → ')+' | Jarak rute: '+pickupDeliveryPricing.distanceKm.toFixed(1)+' km':'')+
+   (isShopping?' | Toko: '+shoppingStore+' | Tujuan pengantaran: '+shoppingDestination+' | Jarak rute: '+shoppingPricing.distanceKm.toFixed(1)+' km':'')+
    ' | Tanggal: '+datePretty+
    ' | Jam: '+(jobTime||'-')+
    ' | Jumlah mitra: '+mitraCount+
@@ -3747,6 +3773,42 @@ async function josMovingGeocode(address,fieldId){
 
 let josPickupDeliveryLastCalc=null,josPickupDeliveryTimer=null,josPickupDeliveryBusy=false;
 const JOS_PICKUP_DELIVERY_RATE={firstFiveKmFare:50000,baseKm:5,perKmAfterBase:3000};
+let josShoppingLastCalc=null,josShoppingBusy=false,josShoppingTimer=null;
+async function josCalculateShoppingFare(force=false){
+ if(selectedService?.dataset?.name!=='Jasa Belanja')return null;
+ const from=document.getElementById('josShoppingStoreAddress'),to=document.getElementById('josShoppingDeliveryAddress'),box=document.getElementById('josShoppingFareStatus');
+ if(!from?.value.trim()||!to?.value.trim()){josShoppingLastCalc=null;if(box)box.textContent='Isi alamat toko dan tujuan pengantaran untuk menghitung ongkos antar.';return null;}
+ const routeKey=from.value.trim()+'||'+to.value.trim();
+ if(josShoppingBusy){if(!force)return josShoppingLastCalc;let wait=0;while(josShoppingBusy&&wait++<100)await new Promise(resolve=>setTimeout(resolve,120));if(josShoppingBusy)throw new Error('Penghitungan ongkos antar sebelumnya belum selesai.');}
+ if(josShoppingLastCalc?.routeKey===routeKey)return josShoppingLastCalc;
+ josShoppingBusy=true;if(box)box.textContent='Menghitung jarak rute jalan raya dari toko ke tujuan...';
+ try{
+  const a=await josGeocodePickupAddress(from),b=await josGeocodePickupAddress(to);
+  const response=await josFetchWithTimeout('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false&steps=false',{},15000,'Penghitungan ongkos antar');
+  if(!response.ok)throw new Error('Layanan pengukur jarak sedang tidak tersedia.');
+  const data=await response.json();if(data.code!=='Ok'||!data.routes?.length)throw new Error('Rute jalan raya toko ke tujuan tidak ditemukan.');
+  const distanceKm=data.routes[0].distance/1000;
+  const extraKm=Math.max(0,Math.ceil(distanceKm-10-1e-9));
+  const deliveryFare=50000+extraKm*4000;
+  josShoppingLastCalc={routeKey,distanceKm,extraKm,deliveryFare,serviceFee:50000,total:50000+deliveryFare};
+  const total=josShoppingLastCalc.total;
+  const estimate=document.getElementById('priceEstimate');
+  if(estimate)estimate.innerHTML='Estimasi total: '+rupiah(total)+'<small>Jasa belanja Rp50.000 + ongkos antar '+rupiah(deliveryFare)+'. Jarak rute jalan raya '+distanceKm.toFixed(1)+' km; 10 km pertama Rp50.000, selanjutnya '+extraKm+' km × Rp4.000.</small>';
+  if(box)box.innerHTML='Jarak rute toko ke tujuan: <b>'+distanceKm.toFixed(1)+' km</b><br>Jasa belanja: <b>Rp50.000</b><br>Ongkos antar: <b>'+rupiah(deliveryFare)+'</b> (10 km pertama Rp50.000'+(extraKm?' + '+extraKm+' km × Rp4.000':'')+')<br><span style="color:#0878c9;font-weight:800">Estimasi total pelanggan: '+rupiah(total)+'</span>';
+  const detail='Jasa Belanja — Jasa Rp50.000 + ongkos antar '+rupiah(deliveryFare)+' | Jarak rute '+distanceKm.toFixed(1)+' km';
+  document.getElementById('serviceDetail').value=detail;
+  const summary=document.getElementById('selectedChoiceSummary');if(summary)summary.textContent='Jasa belanja Rp50.000 + ongkos antar '+rupiah(deliveryFare)+' ('+distanceKm.toFixed(1)+' km)';
+  return josShoppingLastCalc;
+ }catch(error){josShoppingLastCalc=null;if(box)box.textContent=error.message;const estimate=document.getElementById('priceEstimate');if(estimate)estimate.textContent='Ongkos antar belum dapat dihitung. Periksa alamat toko dan tujuan.';return null;}
+ finally{josShoppingBusy=false;}
+}
+function josScheduleShoppingFare(){clearTimeout(josShoppingTimer);josShoppingLastCalc=null;if(selectedService?.dataset?.name==='Jasa Belanja')josShoppingTimer=setTimeout(()=>josCalculateShoppingFare(false),700);}
+['josShoppingStoreAddress','josShoppingDeliveryAddress'].forEach(id=>{
+ const field=document.getElementById(id);if(!field)return;
+ field.addEventListener('input',()=>josScheduleShoppingFare());
+ field.addEventListener('change',()=>josScheduleShoppingFare());
+});
+
 function josPickupDeliveryInputs(){return [document.getElementById('pickupAddress'),document.getElementById('deliveryAddress'),...document.querySelectorAll('#extraDeliveryAddresses input')].filter(Boolean);}
 async function josFetchWithTimeout(url,options={},timeoutMs=12000,label='Permintaan jaringan'){
  const controller=new AbortController();
@@ -3801,7 +3863,7 @@ function josAttachPickupAddressField(field){
  field.addEventListener('change',()=>{josMovingSuggestionBox(field).hidden=true;josSchedulePickupDeliveryCalculation();});
  field.addEventListener('blur',()=>setTimeout(()=>{josMovingSuggestionBox(field).hidden=true;},180));
 }
-['pickupAddress','deliveryAddress'].forEach(id=>josAttachPickupAddressField(document.getElementById(id)));
+['pickupAddress','deliveryAddress','josShoppingStoreAddress','josShoppingDeliveryAddress'].forEach(id=>josAttachPickupAddressField(document.getElementById(id)));
 document.getElementById('addDeliveryAddress')?.addEventListener('click',()=>{
  const container=document.getElementById('extraDeliveryAddresses');if(!container)return;const count=container.querySelectorAll('input').length+3;
  const wrap=document.createElement('div');wrap.className='jos-address-field';
@@ -3880,7 +3942,7 @@ document.addEventListener('click',event=>{
   catch(e){status.textContent='Titik belum ditemukan. Lengkapi nama jalan, kecamatan, dan kota, lalu coba lagi.';}
  }
  // Ketik alamat: koordinat diperbarui otomatis tanpa membuka peta atau menekan tombol.
- ['movingFromAddress','movingToAddress','serviceAddress','pickupAddress','deliveryAddress'].forEach(id=>{
+ ['movingFromAddress','movingToAddress','serviceAddress','pickupAddress','deliveryAddress','josShoppingStoreAddress','josShoppingDeliveryAddress'].forEach(id=>{
   const field=document.getElementById(id);if(!field)return;
   field.addEventListener('input',()=>{
    clearTimeout(autoTimers[id]);const value=field.value.trim(),request=(autoRequests[id]||0)+1;autoRequests[id]=request;
