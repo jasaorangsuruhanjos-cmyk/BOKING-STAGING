@@ -1183,7 +1183,6 @@ function josGetOrderPricing(option, mitraCount){
  if(!match)return null;
  const price=Number(match[1].replace(/[^0-9]/g,''));
  if(!Number.isFinite(price)||price<=0)return null;
- const serviceName=selectedService?.dataset?.name||'';
  if(serviceName==='Jasa Antar Jemput'){
   const route=josPickupDeliveryLastCalc;if(!route)return null;
   const admin=Math.round(price*.20),mitraFee=price-admin;
