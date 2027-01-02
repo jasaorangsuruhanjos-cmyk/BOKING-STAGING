@@ -315,18 +315,17 @@ body.promotions-page #josHomeChatAdmin{display:none!important}
 .jos-active-promo-cta{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:linear-gradient(110deg,#07569a,#138bd8);color:#fff;font-size:12px;font-weight:900;box-shadow:0 3px 0 #064477}
 /* Header halaman promosi dihilangkan; hanya banner promo yang tampil. */
 #josPromotionsPage>.jos-promo-page-head{display:none!important}
-/* Promo tampil sebagai banner ringkas; detail dibuka saat banner diketuk. */
-.jos-active-promo-expand{padding:0;cursor:pointer}
-.jos-promo-banner-summary{display:block;list-style:none;padding:13px;cursor:pointer;outline:none}
-.jos-promo-banner-summary::-webkit-details-marker{display:none}
-.jos-promo-banner-summary .jos-active-promo-top{margin-bottom:10px}
-.jos-promo-banner-summary .jos-active-promo-hero{margin:0;padding:18px 9px}
-.jos-promo-tap-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;color:#648097;font-size:10px;font-weight:750}
-.jos-promo-tap-hint span{font-size:16px;transition:transform .2s}
-.jos-active-promo-expand[open] .jos-promo-tap-hint span{transform:rotate(180deg)}
+/* Banner promo memakai tombol eksplisit agar tap tidak menembus elemen lain. */
+.jos-active-promo-expand{padding:0;overflow:hidden}
+.jos-promo-banner-summary{display:block;width:100%;border:0;background:#fff;text-align:left;padding:13px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.jos-promo-banner-summary:focus-visible{outline:3px solid #1684d5;outline-offset:-3px}
+.jos-promo-banner-summary .jos-active-promo-top{display:flex;margin-bottom:10px}
+.jos-promo-banner-summary .jos-active-promo-hero{display:flex;margin:0;padding:18px 9px}
+.jos-promo-banner-summary .jos-active-promo-hero>span:last-child{display:block}
+.jos-promo-expanded-content[hidden]{display:none!important}
 .jos-promo-expanded-content{padding:0 13px 13px;border-top:1px solid #edf2f6}
 .jos-promo-expanded-content h3{margin-top:13px}
-.jos-active-promo-expand:focus-visible .jos-promo-banner-summary{outline:3px solid #1684d5;outline-offset:2px;border-radius:14px}
+.jos-active-promo-expand.is-expanded .jos-promo-tap-hint span{transform:rotate(180deg)}
 
 
 .jos-social-footer{margin:12px 0 2px;padding:16px 16px 8px;background:linear-gradient(180deg,#f7fbff,#edf5fc);border:1px solid #e1ebf4;border-radius:22px;text-align:center}
@@ -942,20 +941,20 @@ body.jos-order-open .bottom{display:none!important}
     <button type="button" data-promo-tab="history" onclick="josShowPromoTab('history')">Riwayat</button>
   </div>
   <div id="josPromoContent" class="jos-promo-content" aria-live="polite">
-    <details class="jos-active-promo jos-active-promo-expand" aria-label="Promo diskon biaya admin untuk pelanggan baru">
-      <summary class="jos-promo-banner-summary">
-        <div class="jos-active-promo-top"><span>🎁 PROMO PELANGGAN BARU</span><span class="jos-active-promo-live">SEDANG BERLANGSUNG</span></div>
-        <div class="jos-active-promo-hero"><div class="jos-active-promo-gift">🎉</div><div><small>KHUSUS MEMBER BARU JOS</small><strong>DISKON 100%</strong><b>BIAYA ADMIN JOS</b></div></div>
+    <article class="jos-active-promo jos-active-promo-expand" aria-label="Promo diskon biaya admin untuk pelanggan baru">
+      <button type="button" class="jos-promo-banner-summary" aria-expanded="false" onclick="josTogglePromoDetails(this)">
+        <span class="jos-active-promo-top"><span>🎁 PROMO PELANGGAN BARU</span><span class="jos-active-promo-live">SEDANG BERLANGSUNG</span></span>
+        <span class="jos-active-promo-hero"><span class="jos-active-promo-gift">🎉</span><span><small>KHUSUS MEMBER BARU JOS</small><strong>DISKON 100%</strong><b>BIAYA ADMIN JOS</b></span></span>
         <span class="jos-promo-tap-hint">Ketuk banner untuk melihat detail promo <span aria-hidden="true">⌄</span></span>
-      </summary>
-      <div class="jos-promo-expanded-content">
+      </button>
+      <div class="jos-promo-expanded-content" hidden>
         <h3>Pesanan pertama lebih hemat!</h3>
         <p>Nikmati gratis seluruh biaya admin JOS untuk <strong>1 pesanan pertama</strong>.</p>
         <div class="jos-active-promo-benefits"><div><span>✓</span> Biaya admin JOS dipotong 100%</div><div><span>✓</span> Berlaku untuk satu pesanan pertama</div><div><span>✓</span> Mitra tetap menerima pendapatan sesuai tarif</div></div>
         <div class="jos-active-promo-terms"><strong>Syarat promo</strong><p>Berlaku untuk akun pelanggan baru yang dibuat selama periode promo dan belum pernah memiliki pesanan sebelumnya. Promo otomatis diterapkan jika akun memenuhi ketentuan. Besar potongan ditampilkan pada rincian pembayaran sebelum pesanan dikirim.</p></div>
         <button type="button" class="jos-active-promo-cta" onclick="josBottomNavigate('services')">Pilih Layanan &amp; Pesan</button>
       </div>
-    </details>
+    </article>
   </div>
   <p class="jos-promo-footnote">Pantau halaman ini agar tidak ketinggalan voucher dan penawaran spesial JOS.</p>
 </section>
@@ -1975,31 +1974,24 @@ function josBottomNavigate(destination){
   }
   window.scrollTo({top:0,behavior:'smooth'});
 }
+function josTogglePromoDetails(button){
+  const card=button&&button.closest('.jos-active-promo-expand');
+  const panel=card&&card.querySelector('.jos-promo-expanded-content');
+  if(!button||!panel)return;
+  const opening=panel.hidden;
+  panel.hidden=!opening;
+  button.setAttribute('aria-expanded',opening?'true':'false');
+  card.classList.toggle('is-expanded',opening);
+}
 function josShowPromoTab(tab){
   const content=document.getElementById('josPromoContent');
   if(!content)return;
   document.querySelectorAll('[data-promo-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.promoTab===tab));
   if(tab==='available'){
-    content.innerHTML=`<details class="jos-active-promo jos-active-promo-expand" aria-label="Promo diskon biaya admin untuk pelanggan baru">
-      <summary class="jos-promo-banner-summary">
-        <div class="jos-active-promo-top"><span>🎁 PROMO PELANGGAN BARU</span><span class="jos-active-promo-live">SEDANG BERLANGSUNG</span></div>
-        <div class="jos-active-promo-hero"><div class="jos-active-promo-gift">🎉</div><div><small>KHUSUS MEMBER BARU JOS</small><strong>DISKON 100%</strong><b>BIAYA ADMIN JOS</b></div></div>
-        <span class="jos-promo-tap-hint">Ketuk banner untuk melihat detail promo <span aria-hidden="true">⌄</span></span>
-      </summary>
-      <div class="jos-promo-expanded-content">
-        <h3>Pesanan pertama lebih hemat!</h3>
-        <p>Nikmati gratis seluruh biaya admin JOS untuk <strong>1 pesanan pertama</strong>.</p>
-        <div class="jos-active-promo-benefits"><div><span>✓</span> Biaya admin JOS dipotong 100%</div><div><span>✓</span> Berlaku untuk satu pesanan pertama</div><div><span>✓</span> Mitra tetap menerima pendapatan sesuai tarif</div></div>
-        <div class="jos-active-promo-terms"><strong>Syarat promo</strong><p>Berlaku untuk akun pelanggan baru yang dibuat selama periode promo dan belum pernah memiliki pesanan sebelumnya. Promo otomatis diterapkan jika akun memenuhi ketentuan. Besar potongan ditampilkan pada rincian pembayaran sebelum pesanan dikirim.</p></div>
-        <button type="button" class="jos-active-promo-cta" onclick="josBottomNavigate('services')">Pilih Layanan &amp; Pesan</button>
-      </div>
-    </details>`;
+    content.innerHTML="<article class=\"jos-active-promo jos-active-promo-expand\" aria-label=\"Promo diskon biaya admin untuk pelanggan baru\">\n      <button type=\"button\" class=\"jos-promo-banner-summary\" aria-expanded=\"false\" onclick=\"josTogglePromoDetails(this)\">\n        <span class=\"jos-active-promo-top\"><span>🎁 PROMO PELANGGAN BARU</span><span class=\"jos-active-promo-live\">SEDANG BERLANGSUNG</span></span>\n        <span class=\"jos-active-promo-hero\"><span class=\"jos-active-promo-gift\">🎉</span><span><small>KHUSUS MEMBER BARU JOS</small><strong>DISKON 100%</strong><b>BIAYA ADMIN JOS</b></span></span>\n        <span class=\"jos-promo-tap-hint\">Ketuk banner untuk melihat detail promo <span aria-hidden=\"true\">⌄</span></span>\n      </button>\n      <div class=\"jos-promo-expanded-content\" hidden>\n        <h3>Pesanan pertama lebih hemat!</h3>\n        <p>Nikmati gratis seluruh biaya admin JOS untuk <strong>1 pesanan pertama</strong>.</p>\n        <div class=\"jos-active-promo-benefits\"><div><span>✓</span> Biaya admin JOS dipotong 100%</div><div><span>✓</span> Berlaku untuk satu pesanan pertama</div><div><span>✓</span> Mitra tetap menerima pendapatan sesuai tarif</div></div>\n        <div class=\"jos-active-promo-terms\"><strong>Syarat promo</strong><p>Berlaku untuk akun pelanggan baru yang dibuat selama periode promo dan belum pernah memiliki pesanan sebelumnya. Promo otomatis diterapkan jika akun memenuhi ketentuan. Besar potongan ditampilkan pada rincian pembayaran sebelum pesanan dikirim.</p></div>\n        <button type=\"button\" class=\"jos-active-promo-cta\" onclick=\"josBottomNavigate('services')\">Pilih Layanan &amp; Pesan</button>\n      </div>\n    </article>";
     return;
   }
-  const messages={
-    mine:['🎟️','Voucher kamu akan tersimpan di sini','Voucher yang berhasil kamu klaim atau dapatkan akan tampil di halaman ini.'],
-    history:['🧾','Belum ada riwayat promo','Promo yang sudah digunakan atau kedaluwarsa akan tercatat di sini.']
-  };
+  const messages={mine:['🎟️','Voucher kamu akan tersimpan di sini','Voucher yang berhasil kamu klaim atau dapatkan akan tampil di halaman ini.'],history:['🧾','Belum ada riwayat promo','Promo yang sudah digunakan atau kedaluwarsa akan tercatat di sini.']};
   const item=messages[tab]||messages.mine;
   content.innerHTML='<div class="jos-promo-empty"><div>'+item[0]+'</div><strong>'+item[1]+'</strong><p>'+item[2]+'</p></div>';
 }
