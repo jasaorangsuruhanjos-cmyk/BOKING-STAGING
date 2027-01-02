@@ -297,6 +297,23 @@ body.promotions-page #josHomeChatAdmin{display:none!important}
 .jos-promo-empty strong{font-size:14px;color:#173d60}
 .jos-promo-empty p{max-width:260px;margin:7px 0 0;color:#788b9d;font-size:11px;line-height:1.55}
 .jos-promo-footnote{margin:13px 4px;color:#8494a3;font-size:10px;line-height:1.5;text-align:center}
+.jos-active-promo{overflow:hidden;border:1px solid #d6e7f4;border-radius:17px;background:#fff;box-shadow:0 7px 22px #0b568710;padding:13px}
+.jos-active-promo-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:9px;font-weight:900;letter-spacing:.35px;color:#07569a}
+.jos-active-promo-live{padding:5px 8px;border-radius:20px;background:#e7f8ed;color:#18743b;font-size:8px}
+.jos-active-promo-hero{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px -1px 12px;padding:18px 9px;border-radius:14px;background:linear-gradient(125deg,#07569a,#159be7);color:#fff;text-align:left}
+.jos-active-promo-gift{font-size:42px}
+.jos-active-promo-hero small{display:block;font-size:9px;font-weight:800;letter-spacing:.6px;color:#d9f0ff}
+.jos-active-promo-hero strong{display:block;margin:2px 0;font-size:clamp(25px,8vw,34px);line-height:1.05;font-weight:1000}
+.jos-active-promo-hero b{display:block;font-size:12px;letter-spacing:.7px}
+.jos-active-promo h3{margin:8px 0 5px;color:#173d60;font-size:16px}
+.jos-active-promo>p{margin:0 0 12px;color:#536b80;font-size:12px;line-height:1.5}
+.jos-active-promo-benefits{display:grid;gap:8px;padding:11px;border-radius:12px;background:#f3f9fd;color:#294e6c;font-size:11px;font-weight:700}
+.jos-active-promo-benefits span{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:6px;border-radius:50%;background:#ddf5e6;color:#18743b}
+.jos-active-promo-terms{margin-top:11px;padding:10px;border:1px dashed #c8dceb;border-radius:11px;background:#fbfdff;color:#557087;font-size:10px;line-height:1.5}
+.jos-active-promo-terms strong{color:#173d60;font-size:11px}
+.jos-active-promo-terms p{margin:4px 0 0}
+.jos-active-promo-cta{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:linear-gradient(110deg,#07569a,#138bd8);color:#fff;font-size:12px;font-weight:900;box-shadow:0 3px 0 #064477}
+
 .jos-social-footer{margin:12px 0 2px;padding:16px 16px 8px;background:linear-gradient(180deg,#f7fbff,#edf5fc);border:1px solid #e1ebf4;border-radius:22px;text-align:center}
 .jos-social-footer h2{margin:0;color:#173d60;font-size:18px;font-weight:900}
 .jos-social-footer>p{margin:7px 0 14px;color:#718398;font-size:12px}
@@ -914,7 +931,15 @@ body.jos-order-open .bottom{display:none!important}
     <button type="button" data-promo-tab="history" onclick="josShowPromoTab('history')">Riwayat</button>
   </div>
   <div id="josPromoContent" class="jos-promo-content" aria-live="polite">
-    <div class="jos-promo-empty"><div>🎉</div><strong>Promo menarik segera hadir!</strong><p>Promo dan voucher yang tersedia akan ditampilkan di halaman ini.</p></div>
+    <article class="jos-active-promo" aria-label="Promo diskon biaya admin untuk pelanggan baru">
+      <div class="jos-active-promo-top"><span>🎁 PROMO PELANGGAN BARU</span><span class="jos-active-promo-live">SEDANG BERLANGSUNG</span></div>
+      <div class="jos-active-promo-hero"><div class="jos-active-promo-gift">🎉</div><div><small>KHUSUS MEMBER BARU JOS</small><strong>DISKON 100%</strong><b>BIAYA ADMIN JOS</b></div></div>
+      <h3>Pesanan pertama lebih hemat!</h3>
+      <p>Nikmati gratis seluruh biaya admin JOS untuk <strong>1 pesanan pertama</strong>.</p>
+      <div class="jos-active-promo-benefits"><div><span>✓</span> Biaya admin JOS dipotong 100%</div><div><span>✓</span> Berlaku untuk satu pesanan pertama</div><div><span>✓</span> Mitra tetap menerima pendapatan sesuai tarif</div></div>
+      <div class="jos-active-promo-terms"><strong>Syarat promo</strong><p>Berlaku untuk akun pelanggan baru yang dibuat selama periode promo dan belum pernah memiliki pesanan sebelumnya. Promo otomatis diterapkan jika akun memenuhi ketentuan. Besar potongan ditampilkan pada rincian pembayaran sebelum pesanan dikirim.</p></div>
+      <button type="button" class="jos-active-promo-cta" onclick="josBottomNavigate('services')">Pilih Layanan &amp; Pesan</button>
+    </article>
   </div>
   <p class="jos-promo-footnote">Pantau halaman ini agar tidak ketinggalan voucher dan penawaran spesial JOS.</p>
 </section>
@@ -1938,12 +1963,23 @@ function josShowPromoTab(tab){
   const content=document.getElementById('josPromoContent');
   if(!content)return;
   document.querySelectorAll('[data-promo-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.promoTab===tab));
+  if(tab==='available'){
+    content.innerHTML=`<article class="jos-active-promo" aria-label="Promo diskon biaya admin untuk pelanggan baru">
+      <div class="jos-active-promo-top"><span>🎁 PROMO PELANGGAN BARU</span><span class="jos-active-promo-live">SEDANG BERLANGSUNG</span></div>
+      <div class="jos-active-promo-hero"><div class="jos-active-promo-gift">🎉</div><div><small>KHUSUS MEMBER BARU JOS</small><strong>DISKON 100%</strong><b>BIAYA ADMIN JOS</b></div></div>
+      <h3>Pesanan pertama lebih hemat!</h3>
+      <p>Nikmati gratis seluruh biaya admin JOS untuk <strong>1 pesanan pertama</strong>.</p>
+      <div class="jos-active-promo-benefits"><div><span>✓</span> Biaya admin JOS dipotong 100%</div><div><span>✓</span> Berlaku untuk satu pesanan pertama</div><div><span>✓</span> Mitra tetap menerima pendapatan sesuai tarif</div></div>
+      <div class="jos-active-promo-terms"><strong>Syarat promo</strong><p>Berlaku untuk akun pelanggan baru yang dibuat selama periode promo dan belum pernah memiliki pesanan sebelumnya. Promo otomatis diterapkan jika akun memenuhi ketentuan. Besar potongan ditampilkan pada rincian pembayaran sebelum pesanan dikirim.</p></div>
+      <button type="button" class="jos-active-promo-cta" onclick="josBottomNavigate('services')">Pilih Layanan &amp; Pesan</button>
+    </article>`;
+    return;
+  }
   const messages={
-    available:['🎉','Belum ada promo aktif','Promo dan voucher yang tersedia akan muncul di sini.'],
     mine:['🎟️','Voucher kamu akan tersimpan di sini','Voucher yang berhasil kamu klaim atau dapatkan akan tampil di halaman ini.'],
     history:['🧾','Belum ada riwayat promo','Promo yang sudah digunakan atau kedaluwarsa akan tercatat di sini.']
   };
-  const item=messages[tab]||messages.available;
+  const item=messages[tab]||messages.mine;
   content.innerHTML='<div class="jos-promo-empty"><div>'+item[0]+'</div><strong>'+item[1]+'</strong><p>'+item[2]+'</p></div>';
 }
 </script>
